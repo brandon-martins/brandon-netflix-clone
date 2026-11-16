@@ -1,0 +1,42 @@
+import { Link } from 'react-router';
+import type { TitleSummary } from '../api/types';
+import { imageSrcSet, imageUrl, placeholderGradient } from '../lib/images';
+
+const POSTER_SIZES = [
+  ['w185', 185],
+  ['w342', 342],
+  ['w500', 500],
+] as const;
+
+export default function TitleCard({ title }: { title: TitleSummary }) {
+  const src = imageUrl(title.posterPath, 'w342');
+
+  return (
+    <Link
+      to={`/title/${title.mediaType}/${title.id}`}
+      aria-label={title.title}
+      className="relative block aspect-[2/3] w-36 shrink-0 snap-start overflow-hidden rounded bg-surface-raised motion-safe:transition-transform motion-safe:duration-200 hover:z-10 hover:scale-105 focus-visible:z-10 focus-visible:scale-105 sm:w-44 md:w-48"
+    >
+      {src ? (
+        <img
+          src={src}
+          srcSet={imageSrcSet(title.posterPath, POSTER_SIZES)}
+          sizes="(min-width: 768px) 192px, (min-width: 640px) 176px, 144px"
+          alt=""
+          loading="lazy"
+          decoding="async"
+          width={342}
+          height={513}
+          className="h-full w-full object-cover"
+        />
+      ) : (
+        <div
+          className="flex h-full w-full items-end p-3"
+          style={{ background: placeholderGradient(title.id) }}
+        >
+          <span className="text-sm font-semibold leading-tight">{title.title}</span>
+        </div>
+      )}
+    </Link>
+  );
+}

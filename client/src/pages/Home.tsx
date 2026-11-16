@@ -1,0 +1,16 @@
+import Banner from '../components/Banner';
+import Row from '../components/Row';
+import { HOME_ROWS } from '../lib/rows';
+
+export default function Home() {
+  return (
+    <>
+      <Banner />
+      <div className="relative z-10 -mt-12 space-y-6 pb-12 md:-mt-20">
+        {HOME_ROWS.map((row) => (
+          <Row key={row.key} rowKey={row.key} label={row.label} />
+        ))}
+      </div>
+    </>
+  );
+}
