@@ -393,15 +393,16 @@ Repo hygiene: clean conventional commit history from day one, descriptive PRs or
 
 ## 18. Decisions Log
 
-| #   | Question                  | Decision                                                                                                                 |
-| --- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| 1   | TypeScript or JavaScript? | **TypeScript** on both client and server                                                                                 |
-| 2   | Repo name and branding    | Repo stays `netflix-clone` for discoverability; **original in-app wordmark**, wordmark **Nightreel** (confirmed)         |
-| 3   | Hosting and budget        | **Free tiers; Vercel** for client and server, MongoDB Atlas free M0 for the database                                     |
-| 4   | Guest demo login          | **Auto-created, auto-expiring sandbox user per visitor** (see rationale below)                                           |
-| 5   | Stretch scope for v1.0    | Row arrows + keyboard navigation, and one Playwright smoke test. Everything else deferred (see §7.2)                     |
-| 6   | Page margins              | **One shared gutter** (`--gutter`, 1rem, then 1.5rem from the `sm` breakpoint) for the navbar, banner, rows and footer   |
-| 7   | Accent and error colours  | **Separate tokens for red fills, red text and errors**, each at WCAG AA (4.5:1) or better; a unit test checks every pair |
+| #   | Question                  | Decision                                                                                                                             |
+| --- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | TypeScript or JavaScript? | **TypeScript** on both client and server                                                                                             |
+| 2   | Repo name and branding    | Repo stays `netflix-clone` for discoverability; **original in-app wordmark**, wordmark **Nightreel** (confirmed)                     |
+| 3   | Hosting and budget        | **Free tiers; Vercel** for client and server, MongoDB Atlas free M0 for the database                                                 |
+| 4   | Guest demo login          | **Auto-created, auto-expiring sandbox user per visitor** (see rationale below)                                                       |
+| 5   | Stretch scope for v1.0    | Row arrows + keyboard navigation, and one Playwright smoke test. Everything else deferred (see §7.2)                                 |
+| 6   | Page margins              | **One shared gutter** (`--gutter`, 1rem, then 1.5rem from the `sm` breakpoint) for the navbar, banner, rows and footer               |
+| 7   | Accent and error colours  | **Separate tokens for red fills, red text and errors**, each at WCAG AA (4.5:1) or better; a unit test checks every pair             |
+| 8   | TMDB attribution          | **Footer shows TMDB's required sentence word for word**, larger than the disclaimer; with TMDB's approved `blue_short` logo above it |
 
 ### Rationale for decisions 6 and 7: gutter and colour tokens
 
@@ -409,6 +410,11 @@ Repo hygiene: clean conventional commit history from day one, descriptive PRs or
 - **One gutter.** Every section reads `--gutter`, so left and right edges line up at any width and there is one value to change.
 - **Why the red is split.** Near-white text on the original accent was 4.00:1, below AA. A darker red passes as a button fill, but is too dark to read as text on the page, so red text uses a lighter token. Errors have their own token for the same reason.
 - **Guarded by a test.** `contrast.test.ts` reads the real stylesheet and fails if a token pair drops below 4.5:1.
+
+### Rationale for decision 8: TMDB attribution
+
+- **Wording from TMDB.** TMDB's API FAQ (developer.themoviedb.org/docs/faq, checked 9 December 2026) requires this notice: "This product uses the TMDB API but is not endorsed or certified by TMDB." It must be shown prominently, in an About or Credits type section, and any TMDB logo must be less prominent than the app's own mark. A test checks the sentence word for word.
+- **Approved logo.** The unmodified `blue_short` logo from TMDB is `client/public/tmdb-logo.svg`. It is 120 px wide, above the notice in the footer and in the README, and links to themoviedb.org. The wide, low version suits a one-line footer.
 
 ### Rationale for decision 4: per-visitor guest accounts
 
