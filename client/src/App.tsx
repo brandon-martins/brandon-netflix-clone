@@ -23,7 +23,7 @@ export default function App() {
           <Route path="*" element={<Home />} />
         </Routes>
       </main>
-      <footer className="px-4 py-10 text-center text-xs text-ink-muted">
+      <footer className="gutter-x py-10 text-center text-xs text-ink-muted">
         Educational portfolio project. Not affiliated with or endorsed by Netflix.
       </footer>
     </>

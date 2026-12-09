@@ -2,7 +2,7 @@
 export default function Wordmark({ className = '' }: { className?: string }) {
   return (
     <span className={`text-2xl font-extrabold tracking-tight ${className}`}>
-      Night<span className="text-accent">reel</span>
+      Night<span className="text-accent-text">reel</span>
     </span>
   );
 }

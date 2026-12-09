@@ -370,7 +370,7 @@ Repo hygiene: clean conventional commit history from day one, descriptive PRs or
 
 **M1 — Server foundation** ☑ Express app + env validation · ☑ Mongo connection (written, not yet run against a real database) · ☑ TMDB service + cache (tested with mocked responses; not yet run against live TMDB) · ☑ row/featured/details/search endpoints · ☑ tests · ☑ mock-data mode (`USE_MOCK_DATA=true`)
 
-**M2 — Client foundation** ☑ Vite + Tailwind + tokens · ☑ API layer + TanStack Query · ☑ Navbar, Banner, Rows, skeletons · ☑ responsive layout (built; not yet checked in a real browser) · ☑ row arrows + keyboard navigation · ☑ loading, empty and error states
+**M2 — Client foundation** ☑ Vite + Tailwind + tokens · ☑ API layer + TanStack Query · ☑ Navbar, Banner, Rows, skeletons · ☑ responsive layout (checked in headless Chromium from 320 to 1920 px; not yet on real devices) · ☑ row arrows + keyboard navigation · ☑ loading, empty and error states
 
 **M3 — Auth and My List** ☐ register/login/logout/me · ☐ My List CRUD + page · ☐ guest login (auto-expiring sandbox users) · ☐ tests
 
@@ -393,13 +393,22 @@ Repo hygiene: clean conventional commit history from day one, descriptive PRs or
 
 ## 18. Decisions Log
 
-| #   | Question                  | Decision                                                                                                         |
-| --- | ------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| 1   | TypeScript or JavaScript? | **TypeScript** on both client and server                                                                         |
-| 2   | Repo name and branding    | Repo stays `netflix-clone` for discoverability; **original in-app wordmark**, wordmark **Nightreel** (confirmed) |
-| 3   | Hosting and budget        | **Free tiers; Vercel** for client and server, MongoDB Atlas free M0 for the database                             |
-| 4   | Guest demo login          | **Auto-created, auto-expiring sandbox user per visitor** (see rationale below)                                   |
-| 5   | Stretch scope for v1.0    | Row arrows + keyboard navigation, and one Playwright smoke test. Everything else deferred (see §7.2)             |
+| #   | Question                  | Decision                                                                                                                 |
+| --- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| 1   | TypeScript or JavaScript? | **TypeScript** on both client and server                                                                                 |
+| 2   | Repo name and branding    | Repo stays `netflix-clone` for discoverability; **original in-app wordmark**, wordmark **Nightreel** (confirmed)         |
+| 3   | Hosting and budget        | **Free tiers; Vercel** for client and server, MongoDB Atlas free M0 for the database                                     |
+| 4   | Guest demo login          | **Auto-created, auto-expiring sandbox user per visitor** (see rationale below)                                           |
+| 5   | Stretch scope for v1.0    | Row arrows + keyboard navigation, and one Playwright smoke test. Everything else deferred (see §7.2)                     |
+| 6   | Page margins              | **One shared gutter** (`--gutter`, 1rem, then 1.5rem from the `sm` breakpoint) for the navbar, banner, rows and footer   |
+| 7   | Accent and error colours  | **Separate tokens for red fills, red text and errors**, each at WCAG AA (4.5:1) or better; a unit test checks every pair |
+
+### Rationale for decisions 6 and 7: gutter and colour tokens
+
+- **Measured, not assumed.** In headless Chromium the navbar was centred while the banner and rows were not, so the logo sat 80 px or more from the content edge at 1440 px and wider. At 320 and 360 px the Sign in button was pushed off screen.
+- **One gutter.** Every section reads `--gutter`, so left and right edges line up at any width and there is one value to change.
+- **Why the red is split.** Near-white text on the original accent was 4.00:1, below AA. A darker red passes as a button fill, but is too dark to read as text on the page, so red text uses a lighter token. Errors have their own token for the same reason.
+- **Guarded by a test.** `contrast.test.ts` reads the real stylesheet and fails if a token pair drops below 4.5:1.
 
 ### Rationale for decision 4: per-visitor guest accounts
 
