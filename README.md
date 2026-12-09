@@ -11,7 +11,7 @@
 
 - Full-stack TypeScript: React (Vite) client and Express API in an npm-workspaces monorepo
 - A server-side proxy to the TMDB API so no API key ever reaches the browser
-- Secure authentication and per-visitor, auto-expiring guest accounts (planned)
+- Secure authentication (scrypt, signed cookie sessions) and per-visitor, auto-expiring guest accounts; the sign-in screens are planned
 - Tests, linting, type checking and CI on every push
 - Responsive, accessible UI built with Tailwind CSS
 
@@ -46,6 +46,17 @@ curl localhost:4000/api/titles/featured
 curl localhost:4000/api/titles/rows/trending
 curl "localhost:4000/api/titles/search?q=harbor"
 ```
+
+Accounts and My List (cookie-based, so keep the cookie jar between calls; 1110 is a title in the sample catalogue):
+
+```bash
+curl -c jar.txt -X POST localhost:4000/api/auth/guest
+curl -b jar.txt localhost:4000/api/auth/me
+curl -b jar.txt -X POST -H "Content-Type: application/json" -d '{"tmdbId":1110,"mediaType":"movie"}' localhost:4000/api/my-list
+curl -b jar.txt localhost:4000/api/my-list
+```
+
+PowerShell has its own `curl` alias, so use `curl.exe` there.
 
 ## Scripts
 

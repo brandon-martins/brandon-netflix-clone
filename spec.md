@@ -107,18 +107,18 @@ Migration is cheap here: the project is ~9 source files, so this is effectively 
 
 ### 4.2 Server (`/server`)
 
-| Concern    | Choice                                                 | Notes                                   |
-| ---------- | ------------------------------------------------------ | --------------------------------------- |
-| Runtime    | Node.js (current LTS)                                  | Set in `engines` and `.nvmrc`           |
-| Framework  | Express (latest, 5.x)                                  | Async error handling built in           |
-| Database   | MongoDB (Atlas)                                        |                                         |
-| ODM        | Mongoose                                               | Schemas and validation                  |
-| Auth       | JWT in httpOnly cookie                                 | `bcrypt` for password hashes            |
-| Validation | Zod                                                    | Request body/query validation           |
-| Security   | `helmet`, `cors` (allow-list), `express-rate-limit`    |                                         |
-| Logging    | `pino` / `pino-http`                                   |                                         |
-| Testing    | Vitest (or Jest) + Supertest + `mongodb-memory-server` |                                         |
-| Language   | TypeScript                                             | Run in dev with `tsx`; build with `tsc` |
+| Concern    | Choice                                                 | Notes                                        |
+| ---------- | ------------------------------------------------------ | -------------------------------------------- |
+| Runtime    | Node.js (current LTS)                                  | Set in `engines` and `.nvmrc`                |
+| Framework  | Express (latest, 5.x)                                  | Async error handling built in                |
+| Database   | MongoDB (Atlas)                                        |                                              |
+| ODM        | Mongoose                                               | Schemas and validation                       |
+| Auth       | Signed JWT (`jose`) in an httpOnly cookie              | Node's built-in `scrypt` for password hashes |
+| Validation | Zod                                                    | Request body/query validation                |
+| Security   | `helmet`, `cors` (allow-list), `express-rate-limit`    |                                              |
+| Logging    | `pino` / `pino-http`                                   |                                              |
+| Testing    | Vitest (or Jest) + Supertest + `mongodb-memory-server` |                                              |
+| Language   | TypeScript                                             | Run in dev with `tsx`; build with `tsc`      |
 
 ### 4.3 Tooling (root)
 
@@ -230,21 +230,21 @@ Key design points:
 
 Base path: `/api`. JSON in/out. Errors use a consistent shape: `{ "error": { "code": "...", "message": "..." } }`.
 
-| Method | Path                   | Auth | Purpose                                                                                                      |
-| ------ | ---------------------- | ---- | ------------------------------------------------------------------------------------------------------------ |
-| GET    | `/health`              | No   | Liveness check (also used for uptime pings)                                                                  |
-| POST   | `/auth/register`       | No   | Create account                                                                                               |
-| POST   | `/auth/login`          | No   | Set auth cookie                                                                                              |
-| POST   | `/auth/guest`          | No   | Create an auto-expiring guest user and set auth cookie (strict rate limit)                                   |
-| POST   | `/auth/logout`         | Yes  | Clear cookie                                                                                                 |
-| GET    | `/auth/me`             | Yes  | Current user                                                                                                 |
-| GET    | `/titles/rows/:rowKey` | No   | Row content (`trending`, `originals`, `top-rated`, `action`, `comedy`, `horror`, `romance`, `documentaries`) |
-| GET    | `/titles/featured`     | No   | Random hero title (selected server-side, guarded against empty results)                                      |
-| GET    | `/titles/search?q=`    | No   | Search                                                                                                       |
-| GET    | `/titles/:type/:id`    | No   | Details, cast, trailer key (`type` = `movie` or `tv`)                                                        |
-| GET    | `/my-list`             | Yes  | List saved titles                                                                                            |
-| POST   | `/my-list`             | Yes  | Add `{ tmdbId, mediaType }`                                                                                  |
-| DELETE | `/my-list/:tmdbId`     | Yes  | Remove                                                                                                       |
+| Method | Path                          | Auth | Purpose                                                                                                      |
+| ------ | ----------------------------- | ---- | ------------------------------------------------------------------------------------------------------------ |
+| GET    | `/health`                     | No   | Liveness check (also used for uptime pings)                                                                  |
+| POST   | `/auth/register`              | No   | Create account                                                                                               |
+| POST   | `/auth/login`                 | No   | Set auth cookie                                                                                              |
+| POST   | `/auth/guest`                 | No   | Create an auto-expiring guest user and set auth cookie (strict rate limit)                                   |
+| POST   | `/auth/logout`                | Yes  | Clear cookie                                                                                                 |
+| GET    | `/auth/me`                    | Yes  | Current user                                                                                                 |
+| GET    | `/titles/rows/:rowKey`        | No   | Row content (`trending`, `originals`, `top-rated`, `action`, `comedy`, `horror`, `romance`, `documentaries`) |
+| GET    | `/titles/featured`            | No   | Random hero title (selected server-side, guarded against empty results)                                      |
+| GET    | `/titles/search?q=`           | No   | Search                                                                                                       |
+| GET    | `/titles/:type/:id`           | No   | Details, cast, trailer key (`type` = `movie` or `tv`)                                                        |
+| GET    | `/my-list`                    | Yes  | List saved titles                                                                                            |
+| POST   | `/my-list`                    | Yes  | Add `{ tmdbId, mediaType }`                                                                                  |
+| DELETE | `/my-list/:mediaType/:tmdbId` | Yes  | Remove                                                                                                       |
 
 The row keys map to the same TMDB endpoints as the original `requests.js`, but live on the server.
 
@@ -293,7 +293,8 @@ TTL index on expiresAt (expireAfterSeconds: 0)
 ## 11. Security Requirements
 
 - TMDB key and all secrets only in server env; `.env.example` committed, `.env` ignored.
-- Passwords hashed with bcrypt; minimum password policy; generic login error messages.
+- Passwords hashed with scrypt (OWASP-recommended parameters, per-user salt, constant-time comparison); minimum password policy; the same error and the same amount of work for an unknown email and a wrong password.
+- Cross-site request protection: `SameSite=Lax` cookies plus a server check that rejects state-changing requests from any origin other than the client.
 - httpOnly + `Secure` + `SameSite` cookies; CORS allow-list limited to the deployed client origin.
 - `helmet`, request body size limits, rate limiting (stricter on `/auth/*`).
 - Zod validation on every input; Mongoose query params never passed raw (avoid NoSQL operator injection).
@@ -313,11 +314,11 @@ TTL index on expiresAt (expireAfterSeconds: 0)
 
 ## 13. Quality, Testing, and CI
 
-| Layer                             | Tool                                            | Minimum coverage                                                             |
-| --------------------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------- |
-| Client unit/component             | Vitest + RTL                                    | Row, Banner, Search, auth forms, My List button states                       |
-| Server unit/integration           | Vitest/Jest + Supertest + mongodb-memory-server | Auth flow, My List CRUD, TMDB service with mocked fetch, cache TTL behaviour |
-| End-to-end (v1.0, one smoke test) | Playwright                                      | Guest login → add to My List → see it on `/my-list`                          |
+| Layer                             | Tool                                           | Minimum coverage                                                             |
+| --------------------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------- |
+| Client unit/component             | Vitest + RTL                                   | Row, Banner, Search, auth forms, My List button states                       |
+| Server unit/integration           | Vitest + Supertest, with in-memory data stores | Auth flow, My List CRUD, TMDB service with mocked fetch, cache TTL behaviour |
+| End-to-end (v1.0, one smoke test) | Playwright                                     | Guest login → add to My List → see it on `/my-list`                          |
 
 CI (GitHub Actions) on every push/PR: `npm ci` → lint → typecheck → test → build. Add a status badge to the README.
 
@@ -372,7 +373,7 @@ Repo hygiene: clean conventional commit history from day one, descriptive PRs or
 
 **M2 — Client foundation** ☑ Vite + Tailwind + tokens · ☑ API layer + TanStack Query · ☑ Navbar, Banner, Rows, skeletons · ☑ responsive layout (checked in headless Chromium from 320 to 1920 px; not yet on real devices) · ☑ row arrows + keyboard navigation · ☑ loading, empty and error states
 
-**M3 — Auth and My List** ☐ register/login/logout/me · ☐ My List CRUD + page · ☐ guest login (auto-expiring sandbox users) · ☐ tests
+**M3 — Auth and My List** ☑ register/login/logout/me API · ☑ My List API · ☑ guest login API (auto-expiring sandbox users) · ☑ server tests (the MongoDB repositories are written but not yet run against a real database) · ☐ sign-in, guest and My List screens on the client
 
 **M4 — Details and search** ☐ title modal/page + trailer · ☐ search page · ☐ accessibility pass
 
@@ -403,6 +404,7 @@ Repo hygiene: clean conventional commit history from day one, descriptive PRs or
 | 6   | Page margins              | **One shared gutter** (`--gutter`, 1rem, then 1.5rem from the `sm` breakpoint) for the navbar, banner, rows and footer               |
 | 7   | Accent and error colours  | **Separate tokens for red fills, red text and errors**, each at WCAG AA (4.5:1) or better; a unit test checks every pair             |
 | 8   | TMDB attribution          | **Footer shows TMDB's required sentence word for word**, larger than the disclaimer; with TMDB's approved `blue_short` logo above it |
+| 9   | Passwords and sessions    | **Node's built-in scrypt** for password hashes and **signed JWTs (`jose`) in an httpOnly cookie**; no native modules                 |
 
 ### Rationale for decisions 6 and 7: gutter and colour tokens
 
@@ -415,6 +417,14 @@ Repo hygiene: clean conventional commit history from day one, descriptive PRs or
 
 - **Wording from TMDB.** TMDB's API FAQ (developer.themoviedb.org/docs/faq, checked 9 December 2026) requires this notice: "This product uses the TMDB API but is not endorsed or certified by TMDB." It must be shown prominently, in an About or Credits type section, and any TMDB logo must be less prominent than the app's own mark. A test checks the sentence word for word.
 - **Approved logo.** The unmodified `blue_short` logo from TMDB is `client/public/tmdb-logo.svg`. It is 120 px wide, above the notice in the footer and in the README, and links to themoviedb.org. The wide, low version suits a one-line footer.
+
+### Rationale for decision 9: scrypt and `jose`
+
+- **No native module.** `bcrypt` needs a compiled binary, which is a risk on Vercel's serverless runtime and on Windows. `crypto.scrypt` ships with Node and is OWASP-recommended with N=2^15, r=8, p=3.
+- **Parameters travel with the hash.** Each stored hash records its own settings, so the cost can be raised later without locking anyone out.
+- **No user enumeration.** An unknown email costs the same work as a wrong password, and both return the same error.
+- **Sessions.** A signed JWT (HS256) in an httpOnly, `SameSite=Lax` cookie. A guest's token expires with the account. A server-side origin check adds to `SameSite` for writes.
+- **Caps.** A guest can save 50 titles and a registered user 500, enforced in the repository so the limit holds under concurrent requests.
 
 ### Rationale for decision 4: per-visitor guest accounts
 
