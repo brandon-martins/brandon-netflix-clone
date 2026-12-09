@@ -9,6 +9,7 @@ function scrollBehavior(): ScrollBehavior {
   return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 }
 
+/** A titled, horizontally scrolling row of title cards with loading, empty and error states. */
 export default function Row({ rowKey, label }: { rowKey: string; label: string }) {
   const { data, isPending, isError, error, refetch } = useRow(rowKey);
   const headingId = useId();

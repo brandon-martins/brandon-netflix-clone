@@ -1,5 +1,6 @@
 import PagePlaceholder from '../components/PagePlaceholder';
 
+/** Placeholder for the title details page. */
 export default function Title() {
   return (
     <PagePlaceholder

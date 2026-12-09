@@ -1,6 +1,9 @@
 import type { CastMember, MediaType, TitleDetails, TitleSummary } from './types.js';
 
-/** Loose shape of the TMDB fields we read. Everything is optional because TMDB omits fields freely. */
+/**
+ * Loose shape of the TMDB fields we read. Everything is optional because TMDB omits fields
+ * freely.
+ */
 export interface TmdbRaw {
   id?: number;
   media_type?: string;
@@ -62,6 +65,7 @@ export function normalizeSummary(raw: TmdbRaw, fallbackType?: MediaType): TitleS
   };
 }
 
+/** Converts raw TMDB results into title summaries, skipping items that are not movies or shows. */
 export function normalizeList(results: TmdbRaw[] | undefined, fallbackType?: MediaType) {
   return (results ?? []).flatMap((r) => {
     const item = normalizeSummary(r, fallbackType);
@@ -78,6 +82,7 @@ function pickTrailerKey(videos: NonNullable<TmdbRaw['videos']>['results']): stri
   return best?.key ?? null;
 }
 
+/** Converts a raw TMDB title into full details, or null if it is not a movie or show. */
 export function normalizeDetails(raw: TmdbRaw, mediaType: MediaType): TitleDetails | null {
   const summary = normalizeSummary(raw, mediaType);
   if (!summary) return null;

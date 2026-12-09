@@ -31,6 +31,7 @@ const envSchema = z
     }
   });
 
+/** The validated environment settings. */
 export type Env = z.infer<typeof envSchema>;
 
 /** Parse and validate environment variables. Throws a readable error if anything is missing. */

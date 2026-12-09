@@ -30,7 +30,10 @@ export function renderWithProviders(ui: ReactElement, { route = '/' } = {}) {
 
 type Handler = unknown | (() => Response);
 
-/** Stub global fetch. Keys are API paths (without /api); values are JSON bodies or Response factories. */
+/**
+ * Stub global fetch. Keys are API paths (without /api); values are JSON bodies or response
+ * factories.
+ */
 export function stubApi(routes: Record<string, Handler>) {
   const fn = vi.fn(async (input: RequestInfo | URL) => {
     const path = String(input).replace(/^\/api/, '');

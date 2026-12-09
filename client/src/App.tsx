@@ -7,6 +7,7 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import Title from './pages/Title';
 
+/** The app shell: navigation, the page routes and the footer. */
 export default function App() {
   return (
     <>

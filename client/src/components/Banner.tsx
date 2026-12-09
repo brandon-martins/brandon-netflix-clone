@@ -10,6 +10,7 @@ const BACKDROP_SIZES = [
   ['w1280', 1280],
 ] as const;
 
+/** The hero banner showing a random featured title. */
 export default function Banner() {
   const { data: title, isPending, isError, error, refetch } = useFeatured();
 

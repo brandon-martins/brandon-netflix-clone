@@ -8,6 +8,7 @@ const POSTER_SIZES = [
   ['w500', 500],
 ] as const;
 
+/** A poster card that links to a title, with a gradient fallback when there is no poster. */
 export default function TitleCard({ title }: { title: TitleSummary }) {
   const src = imageUrl(title.posterPath, 'w342');
 

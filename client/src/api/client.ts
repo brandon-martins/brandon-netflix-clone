@@ -1,3 +1,4 @@
+/** An error from the API, carrying the HTTP status and the server's error code. */
 export class ApiError extends Error {
   constructor(
     public status: number,
