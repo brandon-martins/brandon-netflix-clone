@@ -27,11 +27,14 @@ export default function Navbar() {
     >
       <nav
         aria-label="Main"
-        className="mx-auto flex max-w-7xl items-center gap-6 px-4 py-3 sm:px-6"
+        className="gutter-x flex flex-wrap items-center gap-x-3 gap-y-1 py-3 sm:gap-x-6"
       >
-        <Link to="/" aria-label="Nightreel home">
-          <Wordmark />
-        </Link>
+        {/* On phones the wrapper fills the first row, while the link keeps its own width. */}
+        <div className="basis-full sm:basis-auto">
+          <Link to="/" aria-label="Nightreel home">
+            <Wordmark />
+          </Link>
+        </div>
         <ul className="flex flex-1 items-center gap-4 text-sm">
           {links.map((l) => (
             <li key={l.to}>
@@ -49,7 +52,7 @@ export default function Navbar() {
         </ul>
         <Link
           to="/login"
-          className="rounded bg-accent px-3 py-1.5 text-sm font-semibold hover:bg-accent-hover"
+          className="shrink-0 rounded bg-accent px-3 py-1.5 text-sm font-semibold hover:bg-accent-hover"
         >
           Sign in
         </Link>

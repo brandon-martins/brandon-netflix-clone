@@ -12,7 +12,7 @@ export function RowSkeleton({ label }: { label: string }) {
       role="status"
       aria-label={`Loading ${label}`}
       aria-busy="true"
-      className="flex gap-2 overflow-hidden px-4 py-3 sm:px-6"
+      className="gutter-x flex gap-2 overflow-hidden py-3"
     >
       {Array.from({ length: 8 }, (_, i) => (
         <CardSkeleton key={i} />

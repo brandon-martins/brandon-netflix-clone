@@ -18,7 +18,8 @@ export default function Banner() {
 
   if (isError) {
     return (
-      <div className="px-4 pt-28 sm:px-6">
+      // The home page pulls the rows up by 3rem (5rem from md), so keep that much space below.
+      <div className="gutter-x pb-12 pt-28 md:pb-20">
         <ErrorState message={error.message} onRetry={() => void refetch()} />
       </div>
     );
@@ -55,7 +56,7 @@ export default function Banner() {
       <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/20 to-transparent" />
       <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-surface to-transparent" />
 
-      <div className="relative z-10 w-full max-w-7xl px-4 pb-16 sm:px-6 md:pb-24">
+      <div className="gutter-x relative z-10 w-full pb-16 md:pb-24">
         <div className="max-w-xl">
           <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl md:text-5xl">
             {title.title}

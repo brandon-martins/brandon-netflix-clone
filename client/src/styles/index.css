@@ -5,9 +5,23 @@
   --color-surface-raised: #16161d;
   --color-ink: #f5f5f7;
   --color-ink-muted: #a1a1aa;
-  --color-accent: #e5303f;
-  --color-accent-hover: #c8202f;
+  /* Red fills that carry ink text. The contrast test keeps both at 4.5:1 or better. */
+  --color-accent: #cc2433;
+  --color-accent-hover: #b91c2c;
+  /* The same red, lightened so it can be used as text on the dark surfaces. */
+  --color-accent-text: #f0434f;
+  --color-error: #ff7b7b;
+  /* The horizontal page margin shared by the navbar, banner, rows and footer. */
+  --gutter: 1rem;
   --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+@utility gutter-x {
+  padding-inline: var(--gutter);
+}
+
+@utility scroll-px-gutter {
+  scroll-padding-inline: var(--gutter);
 }
 
 @layer base {
@@ -19,6 +33,12 @@
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-white;
+  }
+  /* Wider margins from the small breakpoint (40rem) up. */
+  @media (min-width: 40rem) {
+    :root {
+      --gutter: 1.5rem;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     *,

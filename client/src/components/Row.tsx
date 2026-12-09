@@ -54,20 +54,20 @@ export default function Row({ rowKey, label }: { rowKey: string; label: string }
 
   return (
     <section aria-labelledby={headingId} className="group/row relative">
-      <h2 id={headingId} className="px-4 text-lg font-semibold sm:px-6 md:text-xl">
+      <h2 id={headingId} className="gutter-x text-lg font-semibold md:text-xl">
         {heading}
       </h2>
 
       {isPending && <RowSkeleton label={heading} />}
 
       {isError && (
-        <div className="px-4 py-3 sm:px-6">
+        <div className="gutter-x py-3">
           <ErrorState message={error.message} onRetry={() => void refetch()} />
         </div>
       )}
 
       {data && data.results.length === 0 && (
-        <p className="px-4 py-6 text-sm text-ink-muted sm:px-6">Nothing to show here yet.</p>
+        <p className="gutter-x py-6 text-sm text-ink-muted">Nothing to show here yet.</p>
       )}
 
       {data && data.results.length > 0 && (
@@ -76,7 +76,7 @@ export default function Row({ rowKey, label }: { rowKey: string; label: string }
             ref={listRef}
             onScroll={updateArrows}
             onKeyDown={onKeyDown}
-            className="flex snap-x snap-mandatory scroll-px-4 gap-2 overflow-x-auto px-4 py-3 [scrollbar-width:none] sm:scroll-px-6 sm:px-6 [&::-webkit-scrollbar]:hidden"
+            className="scroll-px-gutter gutter-x flex snap-x snap-mandatory gap-2 overflow-x-auto py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {data.results.map((title) => (
               <li key={`${title.mediaType}-${title.id}`} className="shrink-0">
