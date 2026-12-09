@@ -1,4 +1,5 @@
 import { Route, Routes } from 'react-router';
+import Footer from './components/Footer';
 import Navbar from './components/Navbar';
 import Home from './pages/Home';
 import Search from './pages/Search';
@@ -23,9 +24,7 @@ export default function App() {
           <Route path="*" element={<Home />} />
         </Routes>
       </main>
-      <footer className="gutter-x py-10 text-center text-xs text-ink-muted">
-        Educational portfolio project. Not affiliated with or endorsed by Netflix.
-      </footer>
+      <Footer />
     </>
   );
 }

@@ -31,6 +31,7 @@ describe('App shell', () => {
       expect(await screen.findByRole('heading', { name: row.label })).toBeInTheDocument();
     }
     expect(screen.getByText(/not affiliated with or endorsed by netflix/i)).toBeInTheDocument();
+    expect(screen.getByText(/this product uses the tmdb api/i)).toBeInTheDocument();
   });
 
   it('routes to My List', () => {

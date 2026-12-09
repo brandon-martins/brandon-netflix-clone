@@ -76,7 +76,7 @@ spec.md   Full project specification
 
 - TypeScript is pinned to 6.0.x because `typescript-eslint` does not yet support TypeScript 7. Revisit when it does.
 - Educational portfolio project. Not affiliated with or endorsed by Netflix.
-- This product uses the TMDB API but is not endorsed or certified by TMDB.
+- <a href="https://www.themoviedb.org/"><img src="client/public/tmdb-logo.svg" alt="TMDB" width="120"></a><br>This product uses the TMDB API but is not endorsed or certified by TMDB.
 
 ## License
 
