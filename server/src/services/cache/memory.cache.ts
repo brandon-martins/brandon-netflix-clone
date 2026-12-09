@@ -1,5 +1,6 @@
 import type { CacheStore } from './cache.js';
 
+/** An in-memory cache, used in tests and mock mode. */
 export function createMemoryCache(now: () => number = Date.now): CacheStore {
   const entries = new Map<string, { value: unknown; expiresAt: number }>();
   return {

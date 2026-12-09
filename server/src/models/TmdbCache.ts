@@ -7,4 +7,5 @@ const tmdbCacheSchema = new Schema({
   expiresAt: { type: Date, required: true, index: { expires: 0 } },
 });
 
+/** The MongoDB model for cached TMDB responses, removed by a TTL index when they expire. */
 export const TmdbCache = model('TmdbCache', tmdbCacheSchema);

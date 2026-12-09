@@ -10,4 +10,5 @@ export const HOME_ROWS = [
   { key: 'documentaries', label: 'Documentaries' },
 ] as const;
 
+/** The key of a home page row. */
 export type RowKey = (typeof HOME_ROWS)[number]['key'];

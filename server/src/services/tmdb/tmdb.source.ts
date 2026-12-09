@@ -3,6 +3,7 @@ import { ROWS } from '../catalog/rows.js';
 import { normalizeDetails, normalizeList, type TmdbRaw } from '../catalog/normalize.js';
 import type { TitleSource } from '../catalog/types.js';
 
+/** Settings for the TMDB source. */
 export interface TmdbSourceOptions {
   /** TMDB "API Read Access Token". Sent as a Bearer header so it never appears in URLs or logs. */
   accessToken: string;
@@ -11,6 +12,7 @@ export interface TmdbSourceOptions {
   timeoutMs?: number;
 }
 
+/** A title source that reads from the live TMDB API. */
 export function createTmdbSource({
   accessToken,
   fetchImpl = fetch,
@@ -29,7 +31,7 @@ export function createTmdbSource({
         signal: AbortSignal.timeout(timeoutMs),
       });
     } catch {
-      // Deliberately generic: never echo underlying error text, which could include request details.
+      // Deliberately generic: never echo the underlying error, which could include request details.
       throw new HttpError(502, 'UPSTREAM_UNAVAILABLE', 'The movie data provider is unavailable');
     }
     if (res.status === 404) throw new HttpError(404, 'NOT_FOUND', 'Title not found');

@@ -1,5 +1,7 @@
+/** Whether a title is a movie or a TV show. */
 export type MediaType = 'movie' | 'tv';
 
+/** The short form of a title, used in rows and search results. */
 export interface TitleSummary {
   id: number;
   mediaType: MediaType;
@@ -11,6 +13,7 @@ export interface TitleSummary {
   rating: number | null;
 }
 
+/** One cast member of a title. */
 export interface CastMember {
   id: number;
   name: string;
@@ -18,6 +21,7 @@ export interface CastMember {
   profilePath: string | null;
 }
 
+/** Everything shown on a title's details view. */
 export interface TitleDetails extends TitleSummary {
   tagline: string | null;
   genres: { id: number; name: string }[];
@@ -34,6 +38,7 @@ export interface TitleSource {
   getDetails(type: MediaType, id: number): Promise<TitleDetails>;
 }
 
+/** The keys of the home page rows, in display order. */
 export const ROW_KEYS = [
   'originals',
   'trending',
@@ -45,4 +50,5 @@ export const ROW_KEYS = [
   'documentaries',
 ] as const;
 
+/** The key of a home page row. */
 export type RowKey = (typeof ROW_KEYS)[number];

@@ -1,5 +1,6 @@
 import type { MediaType, RowKey } from './types.js';
 
+/** How one home page row is requested from TMDB. */
 export interface RowDefinition {
   label: string;
   /** TMDB path, relative to the API base URL. */
@@ -9,6 +10,7 @@ export interface RowDefinition {
   mediaType?: MediaType;
 }
 
+/** The TMDB request behind each home page row. */
 export const ROWS: Record<RowKey, RowDefinition> = {
   originals: {
     label: 'Originals',

@@ -1,9 +1,11 @@
 const pulse = 'motion-safe:animate-pulse bg-surface-raised';
 
+/** A pulsing placeholder shaped like a title card. */
 export function CardSkeleton() {
   return <div className={`aspect-[2/3] w-36 shrink-0 rounded sm:w-44 md:w-48 ${pulse}`} />;
 }
 
+/** A row of card placeholders shown while a row loads. */
 export function RowSkeleton({ label }: { label: string }) {
   return (
     <div
@@ -19,6 +21,7 @@ export function RowSkeleton({ label }: { label: string }) {
   );
 }
 
+/** A placeholder shaped like the hero banner. */
 export function BannerSkeleton() {
   return (
     <div

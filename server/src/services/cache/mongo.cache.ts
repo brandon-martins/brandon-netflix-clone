@@ -1,6 +1,7 @@
 import { TmdbCache } from '../../models/TmdbCache.js';
 import type { CacheStore } from './cache.js';
 
+/** A MongoDB-backed cache that shares entries between server instances. */
 export function createMongoCache(): CacheStore {
   return {
     async get<T>(key: string) {

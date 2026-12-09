@@ -6,12 +6,14 @@ import type { MediaType, RowKey, TitleDetails, TitleSource, TitleSummary } from 
 
 const TTL = { row: 60 * 60, details: 6 * 60 * 60, search: 10 * 60 } as const;
 
+/** What the catalogue service needs: a data source, a cache and a random function. */
 export interface CatalogDeps {
   source: TitleSource;
   cache: CacheStore;
   random?: () => number;
 }
 
+/** Serves rows, the featured title, search and details, caching each result. */
 export function createCatalogService({ source, cache, random = Math.random }: CatalogDeps) {
   async function cached<T>(key: string, ttl: number, load: () => Promise<T>): Promise<T> {
     const hit = await cache.get<T>(key);
@@ -54,4 +56,5 @@ export function createCatalogService({ source, cache, random = Math.random }: Ca
   };
 }
 
+/** The catalogue service's public interface. */
 export type CatalogService = ReturnType<typeof createCatalogService>;

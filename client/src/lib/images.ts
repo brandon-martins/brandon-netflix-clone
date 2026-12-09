@@ -1,5 +1,6 @@
 const BASE = 'https://image.tmdb.org/t/p';
 
+/** The TMDB image widths the client uses. */
 export type ImageSize = 'w92' | 'w154' | 'w185' | 'w342' | 'w500' | 'w780' | 'w1280';
 
 /** Build an image URL for a TMDB path at a given size. Returns null when there is no image. */

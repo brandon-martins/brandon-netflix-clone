@@ -89,11 +89,13 @@ function buildRows(): Record<RowKey, TitleSummary[]> {
   return rows;
 }
 
+/** Sample titles for every row. */
 export const MOCK_ROWS = buildRows();
 
 /** Which row each item first appears in, so details can pick a sensible genre. */
 const ALL = ROW_KEYS.flatMap((key) => MOCK_ROWS[key].map((item) => ({ key, item })));
 
+/** Returns every distinct sample title, for search. */
 export function allMockTitles(): TitleSummary[] {
   const seen = new Set<string>();
   return ALL.filter(({ item }) => {
@@ -104,6 +106,7 @@ export function allMockTitles(): TitleSummary[] {
   }).map(({ item }) => item);
 }
 
+/** Returns sample details for a title, or null if it does not exist. */
 export function findMockDetails(type: MediaType, id: number): TitleDetails | null {
   const found = ALL.find(({ item }) => item.mediaType === type && item.id === id);
   if (!found) return null;

@@ -8,6 +8,7 @@ const links = [
   { to: '/my-list', label: 'My List' },
 ];
 
+/** The top navigation bar, transparent over the hero and solid once the page scrolls. */
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
 

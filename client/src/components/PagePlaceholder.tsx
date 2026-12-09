@@ -1,3 +1,4 @@
+/** A temporary page body for screens that are not built yet. */
 export default function PagePlaceholder({ title, note }: { title: string; note: string }) {
   return (
     <section className="mx-auto max-w-3xl px-4 pt-28 sm:px-6">

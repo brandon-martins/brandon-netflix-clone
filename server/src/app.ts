@@ -10,10 +10,12 @@ import { createTitlesRouter } from './routes/titles.js';
 import type { CatalogService } from './services/catalog/catalog.service.js';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
 
+/** The services the API needs, passed in so tests can swap them. */
 export interface AppDeps {
   catalog: CatalogService;
 }
 
+/** Builds the Express app with its security middleware and routes. */
 export function createApp(config: Pick<Env, 'CLIENT_ORIGIN' | 'NODE_ENV'>, { catalog }: AppDeps) {
   const app = express();
 

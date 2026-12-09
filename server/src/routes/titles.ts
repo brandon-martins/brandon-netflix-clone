@@ -11,6 +11,7 @@ const detailsParams = z.object({
   id: z.coerce.number().int().positive(),
 });
 
+/** Routes for rows, the featured title, search and title details. */
 export function createTitlesRouter(catalog: CatalogService) {
   const router = Router();
 

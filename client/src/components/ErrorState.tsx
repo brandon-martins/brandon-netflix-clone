@@ -1,3 +1,4 @@
+/** An error message with a button to try the request again. */
 export default function ErrorState({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
     <div

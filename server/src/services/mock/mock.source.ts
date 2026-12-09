@@ -2,6 +2,7 @@ import { HttpError } from '../../middleware/errorHandler.js';
 import type { TitleSource } from '../catalog/types.js';
 import { MOCK_ROWS, allMockTitles, findMockDetails } from './fixtures.js';
 
+/** A title source that serves the built-in sample catalogue. */
 export function createMockSource(): TitleSource {
   return {
     async getRow(key) {
