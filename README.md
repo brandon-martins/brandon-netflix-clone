@@ -20,13 +20,13 @@
 | Layer   | Choices                                                                    |
 | ------- | -------------------------------------------------------------------------- |
 | Client  | React 19, Vite, Tailwind CSS 4, React Router, TanStack Query, Vitest + RTL |
-| Server  | Node 22, Express 5, MongoDB (Mongoose), Zod, Helmet, rate limiting         |
+| Server  | Node 26, Express 5, MongoDB (Mongoose), Zod, Helmet, rate limiting         |
 | Tooling | TypeScript, ESLint, Prettier, GitHub Actions                               |
 | Hosting | Vercel (client and server), MongoDB Atlas                                  |
 
 ## Getting started
 
-Prerequisites: Node 22+ and npm. For live data you also need a free [TMDB](https://www.themoviedb.org/) API key and a MongoDB Atlas connection string.
+Prerequisites: Node 26 (see `.nvmrc`) and npm. For live data you also need a free [TMDB](https://www.themoviedb.org/) API key and a MongoDB Atlas connection string.
 
 ```bash
 npm install
