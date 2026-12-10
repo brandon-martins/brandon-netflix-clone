@@ -10,15 +10,30 @@ export class ApiError extends Error {
   }
 }
 
-interface GetOptions {
+interface RequestOptions {
   signal?: AbortSignal;
+  body?: unknown;
 }
 
-/** GET a JSON endpoint under /api. Failures become an ApiError with a user-safe message. */
-export async function apiGet<T>(path: string, { signal }: GetOptions = {}): Promise<T> {
+type Method = 'GET' | 'POST' | 'DELETE';
+
+/** Call a JSON endpoint under /api. Failures become an ApiError with a user-safe message. */
+export async function apiRequest<T>(
+  method: Method,
+  path: string,
+  { signal, body }: RequestOptions = {},
+): Promise<T> {
+  const headers: Record<string, string> = { Accept: 'application/json' };
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+
   let res: Response;
   try {
-    res = await fetch(`/api${path}`, { signal, headers: { Accept: 'application/json' } });
+    res = await fetch(`/api${path}`, {
+      method,
+      signal,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
   } catch (err) {
     if (err instanceof DOMException && err.name === 'AbortError') throw err;
     throw new ApiError(
@@ -32,13 +47,22 @@ export async function apiGet<T>(path: string, { signal }: GetOptions = {}): Prom
     let code = 'HTTP_ERROR';
     let message = 'Something went wrong. Please try again.';
     try {
-      const body = (await res.json()) as { error?: { code?: string; message?: string } };
-      code = body.error?.code ?? code;
-      message = body.error?.message ?? message;
+      const data = (await res.json()) as { error?: { code?: string; message?: string } };
+      code = data.error?.code ?? code;
+      message = data.error?.message ?? message;
     } catch {
       // Non-JSON error body: keep the generic message.
     }
     throw new ApiError(res.status, code, message);
   }
+  if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
 }
+
+/** GET a JSON endpoint under /api. */
+export const apiGet = <T>(path: string, options?: RequestOptions) =>
+  apiRequest<T>('GET', path, options);
+/** POST a JSON body (or none) to an endpoint under /api. */
+export const apiPost = <T>(path: string, body?: unknown) => apiRequest<T>('POST', path, { body });
+/** DELETE a resource under /api. */
+export const apiDelete = (path: string) => apiRequest<void>('DELETE', path);

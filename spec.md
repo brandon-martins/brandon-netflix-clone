@@ -373,7 +373,7 @@ Repo hygiene: clean conventional commit history from day one, descriptive PRs or
 
 **M2 — Client foundation** ☑ Vite + Tailwind + tokens · ☑ API layer + TanStack Query · ☑ Navbar, Banner, Rows, skeletons · ☑ responsive layout (checked in headless Chromium from 320 to 1920 px; not yet on real devices) · ☑ row arrows + keyboard navigation · ☑ loading, empty and error states
 
-**M3 — Auth and My List** ☑ register/login/logout/me API · ☑ My List API · ☑ guest login API (auto-expiring sandbox users) · ☑ server tests (the MongoDB repositories are written but not yet run against a real database) · ☐ sign-in, guest and My List screens on the client
+**M3 — Auth and My List** ☑ register/login/logout/me API · ☑ My List API · ☑ guest login API (auto-expiring sandbox users) · ☑ server tests (the MongoDB repositories are written but not yet run against a real database) · ☑ sign-in, register, guest and My List screens on the client
 
 **M4 — Details and search** ☐ title modal/page + trailer · ☐ search page · ☐ accessibility pass
 
@@ -394,17 +394,18 @@ Repo hygiene: clean conventional commit history from day one, descriptive PRs or
 
 ## 18. Decisions Log
 
-| #   | Question                  | Decision                                                                                                                             |
-| --- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| 1   | TypeScript or JavaScript? | **TypeScript** on both client and server                                                                                             |
-| 2   | Repo name and branding    | Repo stays `netflix-clone` for discoverability; **original in-app wordmark**, wordmark **Nightreel** (confirmed)                     |
-| 3   | Hosting and budget        | **Free tiers; Vercel** for client and server, MongoDB Atlas free M0 for the database                                                 |
-| 4   | Guest demo login          | **Auto-created, auto-expiring sandbox user per visitor** (see rationale below)                                                       |
-| 5   | Stretch scope for v1.0    | Row arrows + keyboard navigation, and one Playwright smoke test. Everything else deferred (see §7.2)                                 |
-| 6   | Page margins              | **One shared gutter** (`--gutter`, 1rem, then 1.5rem from the `sm` breakpoint) for the navbar, banner, rows and footer               |
-| 7   | Accent and error colours  | **Separate tokens for red fills, red text and errors**, each at WCAG AA (4.5:1) or better; a unit test checks every pair             |
-| 8   | TMDB attribution          | **Footer shows TMDB's required sentence word for word**, larger than the disclaimer; with TMDB's approved `blue_short` logo above it |
-| 9   | Passwords and sessions    | **Node's built-in scrypt** for password hashes and **signed JWTs (`jose`) in an httpOnly cookie**; no native modules                 |
+| #   | Question                  | Decision                                                                                                                                                     |
+| --- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | TypeScript or JavaScript? | **TypeScript** on both client and server                                                                                                                     |
+| 2   | Repo name and branding    | Repo stays `netflix-clone` for discoverability; **original in-app wordmark**, wordmark **Nightreel** (confirmed)                                             |
+| 3   | Hosting and budget        | **Free tiers; Vercel** for client and server, MongoDB Atlas free M0 for the database                                                                         |
+| 4   | Guest demo login          | **Auto-created, auto-expiring sandbox user per visitor** (see rationale below)                                                                               |
+| 5   | Stretch scope for v1.0    | Row arrows + keyboard navigation, and one Playwright smoke test. Everything else deferred (see §7.2)                                                         |
+| 6   | Page margins              | **One shared gutter** (`--gutter`, 1rem, then 1.5rem from the `sm` breakpoint) for the navbar, banner, rows and footer                                       |
+| 7   | Accent and error colours  | **Separate tokens for red fills, red text and errors**, each at WCAG AA (4.5:1) or better; a unit test checks every pair                                     |
+| 8   | TMDB attribution          | **Footer shows TMDB's required sentence word for word**, larger than the disclaimer; with TMDB's approved `blue_short` logo above it                         |
+| 9   | Passwords and sessions    | **Node's built-in scrypt** for password hashes and **signed JWTs (`jose`) in an httpOnly cookie**; no native modules                                         |
+| 10  | Client account state      | **TanStack Query holds the signed-in user and the saved titles**, My List changes apply instantly and roll back on error, and short toasts report the result |
 
 ### Rationale for decisions 6 and 7: gutter and colour tokens
 
@@ -425,6 +426,14 @@ Repo hygiene: clean conventional commit history from day one, descriptive PRs or
 - **No user enumeration.** An unknown email costs the same work as a wrong password, and both return the same error.
 - **Sessions.** A signed JWT (HS256) in an httpOnly, `SameSite=Lax` cookie. A guest's token expires with the account. A server-side origin check adds to `SameSite` for writes.
 - **Caps.** A guest can save 50 titles and a registered user 500, enforced in the repository so the limit holds under concurrent requests.
+
+### Rationale for decision 10: account state on the client
+
+- **One source of truth.** `useAuth` reads `/auth/me` through TanStack Query, so the navbar, the My List button and the pages all agree without a separate store.
+- **Instant feedback.** Adding or removing a title updates the cached list first and rolls back with an error message if the server refuses (for example when the list is full), then re-fetches to confirm.
+- **Nothing leaks between accounts.** Signing in refreshes the saved titles and signing out removes them from the cache.
+- **Signed-out visitors are guided, not blocked.** The My List button sends them to sign in and brings them back to the page they were on.
+- **Toasts.** Short messages sit in a live region, and in the browser's top layer where supported so they stay visible above a dialog.
 
 ### Rationale for decision 4: per-visitor guest accounts
 

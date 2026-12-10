@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ApiError, apiGet } from './client';
+import { ApiError, apiDelete, apiGet, apiPost } from './client';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -48,5 +48,28 @@ describe('apiGet', () => {
       vi.fn(async () => Promise.reject(new TypeError('Failed to fetch'))),
     );
     await expect(apiGet('/x')).rejects.toMatchObject({ status: 0, code: 'NETWORK_ERROR' });
+  });
+
+  it('sends JSON bodies with the right headers on POST', async () => {
+    const fetchMock = vi.fn(
+      async (_input: string, _init?: RequestInit) => new Response(JSON.stringify({ ok: 1 })),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    await apiPost('/auth/login', { email: 'a@b.co' });
+    const init = fetchMock.mock.calls[0]![1]!;
+    expect(init.method).toBe('POST');
+    expect(init.body).toBe('{"email":"a@b.co"}');
+    expect((init.headers as Record<string, string>)['Content-Type']).toBe('application/json');
+  });
+
+  it('does not send a Content-Type when there is no body, and handles 204 responses', async () => {
+    const fetchMock = vi.fn(
+      async (_input: string, _init?: RequestInit) => new Response(null, { status: 204 }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(apiDelete('/my-list/movie/1')).resolves.toBeUndefined();
+    const init = fetchMock.mock.calls[0]![1]!;
+    expect(init.method).toBe('DELETE');
+    expect((init.headers as Record<string, string>)['Content-Type']).toBeUndefined();
   });
 });

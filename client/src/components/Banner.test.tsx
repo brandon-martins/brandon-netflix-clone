@@ -24,6 +24,7 @@ describe('Banner', () => {
     expect(screen.getByText('A gripping overview.')).toBeInTheDocument();
     expect(screen.getByText(/Series · 2023 · ★ 8.1/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /play/i })).toHaveAttribute('href', '/title/tv/7');
+    expect(screen.getByRole('button', { name: 'My List' })).toBeInTheDocument();
   });
 
   it('copes with a title that has no overview, year or rating', async () => {
