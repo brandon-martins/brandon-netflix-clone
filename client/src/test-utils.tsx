@@ -1,10 +1,12 @@
 import type { ReactElement } from 'react';
 import { render } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, type InitialEntry } from 'react-router';
 import { vi } from 'vitest';
-import type { TitleSummary } from './api/types';
+import type { ListItem, TitleSummary, User } from './api/types';
+import { ToastProvider } from './components/Toast';
 
+/** A title card with predictable fields, for tests. */
 export function makeTitle(id: number, overrides: Partial<TitleSummary> = {}): TitleSummary {
   return {
     id,
@@ -19,38 +21,93 @@ export function makeTitle(id: number, overrides: Partial<TitleSummary> = {}): Ti
   };
 }
 
-export function renderWithProviders(ui: ReactElement, { route = '/' } = {}) {
+/** A signed-in user, for tests. */
+export function makeUser(overrides: Partial<User> = {}): User {
+  return {
+    id: 'u1',
+    email: 'jo@example.com',
+    displayName: 'Jo',
+    isGuest: false,
+    expiresAt: null,
+    ...overrides,
+  };
+}
+
+/** A saved My List title, for tests. */
+export function makeItem(id: number, overrides: Partial<ListItem> = {}): ListItem {
+  return {
+    id,
+    mediaType: 'movie',
+    title: `Title ${id}`,
+    posterPath: null,
+    backdropPath: null,
+    addedAt: '2026-01-01T00:00:00.000Z',
+    ...overrides,
+  };
+}
+
+/** Render with the query, toast and router providers the app uses. */
+export function renderWithProviders(
+  ui: ReactElement,
+  {
+    route = '/',
+    entries,
+    index,
+  }: { route?: string; entries?: InitialEntry[]; index?: number } = {},
+) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter initialEntries={[route]}>{ui}</MemoryRouter>
+      <ToastProvider>
+        <MemoryRouter initialEntries={entries ?? [route]} initialIndex={index}>
+          {ui}
+        </MemoryRouter>
+      </ToastProvider>
     </QueryClientProvider>,
   );
 }
 
-type Handler = unknown | (() => Response);
+type Handler = unknown | (() => Response | Promise<Response>);
+
+/** A response factory that returns a JSON body with the given status. */
+export const json =
+  (body: unknown, status = 200) =>
+  () =>
+    new Response(JSON.stringify(body), { status });
+/** A 204 response factory, as the server sends after a delete or sign-out. */
+export const noContent = () => new Response(null, { status: 204 });
+/** A response factory for the API's error shape. */
+export const errorResponse =
+  (status = 500, message = 'Server exploded', code = 'BOOM') =>
+  () =>
+    new Response(JSON.stringify({ error: { code, message } }), { status });
 
 /**
- * Stub global fetch. Keys are API paths (without /api); values are JSON bodies or response
- * factories.
+ * Stub global fetch. Keys are API paths without /api, optionally prefixed by a method,
+ * e.g. '/titles/featured' (GET) or 'POST /auth/login'. Values are JSON bodies or response factories.
  */
 export function stubApi(routes: Record<string, Handler>) {
-  const fn = vi.fn(async (input: RequestInfo | URL) => {
+  const fn = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const path = String(input).replace(/^\/api/, '');
-    const handler = routes[path];
+    const method = init?.method ?? 'GET';
+    const handler = routes[`${method} ${path}`] ?? (method === 'GET' ? routes[path] : undefined);
     if (handler === undefined) {
       return new Response(JSON.stringify({ error: { code: 'NOT_FOUND', message: 'nope' } }), {
         status: 404,
       });
     }
-    if (typeof handler === 'function') return (handler as () => Response)();
+    if (typeof handler === 'function')
+      return await (handler as () => Response | Promise<Response>)();
     return new Response(JSON.stringify(handler), { status: 200 });
   });
   vi.stubGlobal('fetch', fn);
   return fn;
 }
 
-export const errorResponse =
-  (status = 500, message = 'Server exploded') =>
-  () =>
-    new Response(JSON.stringify({ error: { code: 'BOOM', message } }), { status });
+/** The parsed JSON bodies of every request made to `METHOD /path`. */
+export function bodiesOf(fn: ReturnType<typeof stubApi>, key: string): unknown[] {
+  const [method, path] = key.split(' ');
+  return fn.mock.calls
+    .filter(([url, init]) => String(url) === `/api${path}` && (init?.method ?? 'GET') === method)
+    .map(([, init]) => (init?.body ? JSON.parse(String(init.body)) : undefined));
+}

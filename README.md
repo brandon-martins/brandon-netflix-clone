@@ -11,7 +11,7 @@
 
 - Full-stack TypeScript: React (Vite) client and Express API in an npm-workspaces monorepo
 - A server-side proxy to the TMDB API so no API key ever reaches the browser
-- Secure authentication (scrypt, signed cookie sessions) and per-visitor, auto-expiring guest accounts; the sign-in screens are planned
+- Secure authentication (scrypt, signed cookie sessions), per-visitor auto-expiring guest accounts, and a personal My List
 - Tests, linting, type checking and CI on every push
 - Responsive, accessible UI built with Tailwind CSS
 

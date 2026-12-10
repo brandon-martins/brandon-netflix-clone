@@ -3,6 +3,7 @@ import { Play } from 'lucide-react';
 import { useFeatured } from '../hooks/useFeatured';
 import { imageSrcSet, imageUrl, placeholderGradient } from '../lib/images';
 import ErrorState from './ErrorState';
+import MyListButton from './MyListButton';
 import { BannerSkeleton } from './Skeletons';
 
 const BACKDROP_SIZES = [
@@ -73,6 +74,7 @@ export default function Banner() {
               <Play aria-hidden="true" size={18} fill="currentColor" />
               Play
             </Link>
+            <MyListButton title={title} />
           </div>
         </div>
       </div>

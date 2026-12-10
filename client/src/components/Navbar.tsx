@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router';
+import { useAuth, useLogout } from '../features/auth/useAuth';
 import Wordmark from './Wordmark';
 
 const links = [
@@ -8,9 +9,11 @@ const links = [
   { to: '/my-list', label: 'My List' },
 ];
 
-/** The top navigation bar, transparent over the hero and solid once the page scrolls. */
+/** The top navigation bar, with the account area: Sign in, or the name and Sign out. */
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
+  const { user, isLoading } = useAuth();
+  const logout = useLogout();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -50,12 +53,35 @@ export default function Navbar() {
             </li>
           ))}
         </ul>
-        <Link
-          to="/login"
-          className="shrink-0 rounded bg-accent px-3 py-1.5 text-sm font-semibold hover:bg-accent-hover"
-        >
-          Sign in
-        </Link>
+        {isLoading ? (
+          <span aria-hidden="true" className="w-20" />
+        ) : user ? (
+          <div className="flex shrink-0 items-center gap-3 whitespace-nowrap text-sm">
+            <span
+              className="hidden text-ink-muted sm:inline"
+              title={
+                user.isGuest ? 'Guest accounts are temporary and expire after 7 days.' : undefined
+              }
+            >
+              {user.isGuest ? 'Guest' : user.displayName}
+            </span>
+            <button
+              type="button"
+              onClick={() => logout.mutate()}
+              disabled={logout.isPending}
+              className="rounded bg-white/10 px-3 py-1.5 font-semibold hover:bg-white/20 disabled:opacity-60"
+            >
+              Sign out
+            </button>
+          </div>
+        ) : (
+          <Link
+            to="/login"
+            className="shrink-0 whitespace-nowrap rounded bg-accent px-3 py-1.5 text-sm font-semibold hover:bg-accent-hover"
+          >
+            Sign in
+          </Link>
+        )}
       </nav>
     </header>
   );

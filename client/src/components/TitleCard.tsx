@@ -8,15 +8,23 @@ const POSTER_SIZES = [
   ['w500', 500],
 ] as const;
 
-/** A poster card that links to a title, with a gradient fallback when there is no poster. */
-export default function TitleCard({ title }: { title: TitleSummary }) {
+/** The fields a card needs, so a saved title (which has no overview) can use it too. */
+type CardTitle = Pick<TitleSummary, 'id' | 'mediaType' | 'title' | 'posterPath'>;
+
+/**
+ * A poster card that links to a title, with a gradient fallback when there is no poster. A
+ * `fluid` card fills its grid cell; otherwise it has a fixed width for use in a scrolling row.
+ */
+export default function TitleCard({ title, fluid = false }: { title: CardTitle; fluid?: boolean }) {
   const src = imageUrl(title.posterPath, 'w342');
 
   return (
     <Link
       to={`/title/${title.mediaType}/${title.id}`}
       aria-label={title.title}
-      className="relative block aspect-[2/3] w-36 shrink-0 snap-start overflow-hidden rounded bg-surface-raised motion-safe:transition-transform motion-safe:duration-200 hover:z-10 hover:scale-105 focus-visible:z-10 focus-visible:scale-105 sm:w-44 md:w-48"
+      className={`relative block aspect-[2/3] snap-start overflow-hidden rounded bg-surface-raised motion-safe:transition-transform motion-safe:duration-200 hover:z-10 hover:scale-105 focus-visible:z-10 focus-visible:scale-105 ${
+        fluid ? 'w-full' : 'w-36 shrink-0 sm:w-44 md:w-48'
+      }`}
     >
       {src ? (
         <img
