@@ -65,6 +65,38 @@ describe('normalizeDetails', () => {
     expect(details?.runtimeMinutes).toBe(101);
   });
 
+  it('ignores video keys that are not well-formed YouTube ids', () => {
+    const details = normalizeDetails(
+      {
+        id: 3,
+        title: 'Film',
+        videos: {
+          results: [
+            {
+              key: '"><script>alert(1)</script>',
+              site: 'YouTube',
+              type: 'Trailer',
+              official: true,
+            },
+            { key: 'a/b?c=d', site: 'YouTube', type: 'Trailer' },
+            { key: 'dQw4w9WgXcQ', site: 'YouTube', type: 'Teaser' },
+          ],
+        },
+      },
+      'movie',
+    );
+    expect(details?.trailerKey).toBe('dQw4w9WgXcQ');
+    const none = normalizeDetails(
+      {
+        id: 4,
+        title: 'F',
+        videos: { results: [{ key: 'bad key', site: 'YouTube', type: 'Trailer' }] },
+      },
+      'movie',
+    );
+    expect(none?.trailerKey).toBeNull();
+  });
+
   it('handles a title with no trailer and uses episode runtime for shows', () => {
     const details = normalizeDetails({ id: 5, name: 'Show', episode_run_time: [45] }, 'tv');
     expect(details?.trailerKey).toBeNull();

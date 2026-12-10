@@ -20,6 +20,30 @@ export interface RowResponse {
   results: TitleSummary[];
 }
 
+/** A person in a title's cast. */
+export interface CastMember {
+  id: number;
+  name: string;
+  character: string | null;
+  profilePath: string | null;
+}
+
+/** Everything the details dialog shows about one title. */
+export interface TitleDetails extends TitleSummary {
+  tagline: string | null;
+  genres: { id: number; name: string }[];
+  runtimeMinutes: number | null;
+  cast: CastMember[];
+  /** YouTube video key for the trailer, if there is one. */
+  trailerKey: string | null;
+}
+
+/** The matches for one search. */
+export interface SearchResponse {
+  query: string;
+  results: TitleSummary[];
+}
+
 /** The signed-in account, as the API describes it. */
 export interface User {
   id: string;
