@@ -377,7 +377,7 @@ Repo hygiene: clean conventional commit history from day one, descriptive PRs or
 
 **M4 — Details and search** ☑ title dialog + trailer · ☑ search page · ☑ accessibility pass (automated axe checks on every screen; a manual screen-reader pass is still to do)
 
-**M5 — Polish and ship** ☑ Playwright smoke test + CI job · ☐ Lighthouse pass · ☐ README + screenshots · ☑ Vercel configuration and serverless entry · ☐ deploy client + server to Vercel, database on Atlas · ☐ secret scan · ☐ tag `v1.0.0`
+**M5 — Polish and ship** ☑ Playwright smoke test + CI job · ☐ Lighthouse pass · ☑ robots.txt and link-preview tags · ☐ README + screenshots · ☑ Vercel configuration and serverless entry · ☐ deploy client + server to Vercel, database on Atlas · ☐ secret scan · ☐ tag `v1.0.0`
 
 ---
 
@@ -409,6 +409,7 @@ Repo hygiene: clean conventional commit history from day one, descriptive PRs or
 | 11  | Title details and trailers | **Details open in a native `<dialog>` over the page the visitor was on**; trailers load only on request from `youtube-nocookie.com`, and the server only passes on well-formed YouTube ids                 |
 | 12  | End-to-end test            | **One Playwright smoke test runs against the production build and the mock-data API**, always on fresh servers, and CI runs it as a separate `e2e` job so a browser failure never hides a unit-test result |
 | 13  | One Vercel project         | **Client and API deploy as a single Vercel project**: static client plus one serverless function, so the site and API share an address and the origin check also accepts the site's own host               |
+| 14  | Search and link previews   | **`robots.txt` allows crawlers but not `/api/`, and the page carries Open Graph and Twitter tags**; the preview image, canonical URL and sitemap wait for the live address                                 |
 
 ### Rationale for decision 13: one Vercel project
 
@@ -417,6 +418,13 @@ Repo hygiene: clean conventional commit history from day one, descriptive PRs or
 - **Lazy, retrying start-up.** The app is built on the first request and reused while warm, so database connections open once per instance. A failed start returns a generic 503 and is retried, and the error goes only to the log.
 - **Content security policy.** The client pages carry a policy that allows only the site itself, TMDB images (`image.tmdb.org`) and the trailer frame (`youtube-nocookie.com`). `'unsafe-inline'` is allowed for styles only, because components set inline `style` attributes.
 - **Known limit.** The rate limiters keep their counts in each instance's memory, so on serverless the limits are per instance and reset when an instance is replaced. That is acceptable for a portfolio site; a shared store would be needed for hard limits.
+
+### Rationale for decision 14: search and link previews
+
+- **What is in.** A title and description, Open Graph type, site name, title and description, and a `summary` card. These need no address, so they work on any deployment.
+- **What is left out on purpose.** `og:image`, `og:url`, a canonical link and a sitemap all need an absolute URL. They are added with the live address in PR 16, because a guessed domain would be wrong on previews and custom domains.
+- **Crawlers and the API.** The API returns JSON and carries session cookies, so `robots.txt` keeps well-behaved crawlers off `/api/`. It is not access control.
+- **Guarded by a test.** `seo.test.ts` fails if the tags or the `robots.txt` rules go missing.
 
 ### Rationale for decisions 6 and 7: gutter and colour tokens
 
