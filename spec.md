@@ -328,11 +328,11 @@ Regression tests must explicitly cover the original bugs: banner never selects a
 
 ## 14. Deployment
 
-| Piece    | Suggested host               | Notes                                                                                                                                                                                                                                                                                 |
-| -------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Client   | Vercel (free Hobby tier)     | Vercel project with root directory `client`; SPA fallback to `index.html`; `/api/*` rewrite to the server project so cookies stay same-site                                                                                                                                           |
-| Server   | Vercel (free Hobby tier)     | Second Vercel project with root directory `server`; Express runs as a serverless function. Keep `src/app.ts` exported and add a thin entry (e.g. `server/api/index.ts`) that re-exports it; `server.ts` still runs locally. Confirm Vercel's current Express setup when you get there |
-| Database | MongoDB Atlas (free M0 tier) | Dedicated least-privilege DB user with a strong password. Vercel functions use dynamic IPs, so Atlas network access will likely need to allow all IPs                                                                                                                                 |
+| Piece    | Suggested host               | Notes                                                                                                                                                                                                                                          |
+| -------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Client   | Vercel (free Hobby tier)     | One Vercel project from the repo root: `vercel.json` builds the client, serves `client/dist` with a SPA fallback and security headers, and rewrites `/api/*` to the function, so the site and API share one address and cookies stay same-site |
+| Server   | Vercel (free Hobby tier)     | The same project: `api/index.js` loads the compiled server (`server/dist/handler.js`), which builds the Express app on the first request and reuses it while the instance is warm                                                              |
+| Database | MongoDB Atlas (free M0 tier) | Dedicated least-privilege DB user with a strong password. Vercel functions use dynamic IPs, so Atlas network access will likely need to allow all IPs                                                                                          |
 
 Serverless notes:
 
@@ -377,7 +377,7 @@ Repo hygiene: clean conventional commit history from day one, descriptive PRs or
 
 **M4 — Details and search** ☑ title dialog + trailer · ☑ search page · ☑ accessibility pass (automated axe checks on every screen; a manual screen-reader pass is still to do)
 
-**M5 — Polish and ship** ☑ Playwright smoke test + CI job · ☐ Lighthouse pass · ☐ README + screenshots · ☐ deploy client + server to Vercel, database on Atlas · ☐ secret scan · ☐ tag `v1.0.0`
+**M5 — Polish and ship** ☑ Playwright smoke test + CI job · ☐ Lighthouse pass · ☐ README + screenshots · ☑ Vercel configuration and serverless entry · ☐ deploy client + server to Vercel, database on Atlas · ☐ secret scan · ☐ tag `v1.0.0`
 
 ---
 
@@ -408,6 +408,15 @@ Repo hygiene: clean conventional commit history from day one, descriptive PRs or
 | 10  | Client account state       | **TanStack Query holds the signed-in user and the saved titles**, My List changes apply instantly and roll back on error, and short toasts report the result                                               |
 | 11  | Title details and trailers | **Details open in a native `<dialog>` over the page the visitor was on**; trailers load only on request from `youtube-nocookie.com`, and the server only passes on well-formed YouTube ids                 |
 | 12  | End-to-end test            | **One Playwright smoke test runs against the production build and the mock-data API**, always on fresh servers, and CI runs it as a separate `e2e` job so a browser failure never hides a unit-test result |
+| 13  | One Vercel project         | **Client and API deploy as a single Vercel project**: static client plus one serverless function, so the site and API share an address and the origin check also accepts the site's own host               |
+
+### Rationale for decision 13: one Vercel project
+
+- **One address.** The session cookie is `SameSite=Lax`, so the client and API must be same-site. A single project serves both from one host, with no second project and no cross-site cookie settings.
+- **Own-host origin check.** Preview deployments and custom domains have addresses the server is not configured with. A write is allowed when its `Origin` host equals the `Host` the request was sent to, as well as when it matches `CLIENT_ORIGIN`; a lookalike such as `site.example.evil.test` is still rejected.
+- **Lazy, retrying start-up.** The app is built on the first request and reused while warm, so database connections open once per instance. A failed start returns a generic 503 and is retried, and the error goes only to the log.
+- **Content security policy.** The client pages carry a policy that allows only the site itself, TMDB images (`image.tmdb.org`) and the trailer frame (`youtube-nocookie.com`). `'unsafe-inline'` is allowed for styles only, because components set inline `style` attributes.
+- **Known limit.** The rate limiters keep their counts in each instance's memory, so on serverless the limits are per instance and reset when an instance is replaced. That is acceptable for a portfolio site; a shared store would be needed for hard limits.
 
 ### Rationale for decisions 6 and 7: gutter and colour tokens
 
