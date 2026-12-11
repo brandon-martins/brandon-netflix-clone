@@ -60,14 +60,18 @@ PowerShell has its own `curl` alias, so use `curl.exe` there.
 
 ## Scripts
 
-| Command             | What it does                          |
-| ------------------- | ------------------------------------- |
-| `npm run dev`       | Run client and server together        |
-| `npm run build`     | Build server then client              |
-| `npm run lint`      | ESLint across the repo                |
-| `npm run typecheck` | TypeScript checks for both workspaces |
-| `npm test`          | Unit and component tests              |
-| `npm run format`    | Prettier                              |
+| Command               | What it does                          |
+| --------------------- | ------------------------------------- |
+| `npm run dev`         | Run client and server together        |
+| `npm run build`       | Build server then client              |
+| `npm run lint`        | ESLint across the repo                |
+| `npm run typecheck`   | TypeScript checks for both workspaces |
+| `npm test`            | Unit and component tests              |
+| `npm run format`      | Prettier                              |
+| `npm run test:e2e`    | Playwright smoke test (see below)     |
+| `npm run screenshots` | Regenerate `docs/screenshots`         |
+
+The end-to-end test builds the client and starts the API in mock-data mode, so it needs no keys or database. The first time, install the browser with `npx playwright install chromium`. It starts its own servers on ports 4000 and 4173 and does not reuse running ones, so stop `npm run dev` first if a port is busy.
 
 ## Project structure
 

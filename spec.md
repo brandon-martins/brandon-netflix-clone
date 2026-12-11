@@ -377,7 +377,7 @@ Repo hygiene: clean conventional commit history from day one, descriptive PRs or
 
 **M4 — Details and search** ☑ title dialog + trailer · ☑ search page · ☑ accessibility pass (automated axe checks on every screen; a manual screen-reader pass is still to do)
 
-**M5 — Polish and ship** ☐ Lighthouse pass · ☐ README + screenshots · ☐ deploy client + server to Vercel, database on Atlas · ☐ secret scan · ☐ tag `v1.0.0`
+**M5 — Polish and ship** ☑ Playwright smoke test + CI job · ☐ Lighthouse pass · ☐ README + screenshots · ☐ deploy client + server to Vercel, database on Atlas · ☐ secret scan · ☐ tag `v1.0.0`
 
 ---
 
@@ -394,19 +394,20 @@ Repo hygiene: clean conventional commit history from day one, descriptive PRs or
 
 ## 18. Decisions Log
 
-| #   | Question                   | Decision                                                                                                                                                                                   |
-| --- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1   | TypeScript or JavaScript?  | **TypeScript** on both client and server                                                                                                                                                   |
-| 2   | Repo name and branding     | Repo stays `netflix-clone` for discoverability; **original in-app wordmark**, wordmark **Nightreel** (confirmed)                                                                           |
-| 3   | Hosting and budget         | **Free tiers; Vercel** for client and server, MongoDB Atlas free M0 for the database                                                                                                       |
-| 4   | Guest demo login           | **Auto-created, auto-expiring sandbox user per visitor** (see rationale below)                                                                                                             |
-| 5   | Stretch scope for v1.0     | Row arrows + keyboard navigation, and one Playwright smoke test. Everything else deferred (see §7.2)                                                                                       |
-| 6   | Page margins               | **One shared gutter** (`--gutter`, 1rem, then 1.5rem from the `sm` breakpoint) for the navbar, banner, rows and footer                                                                     |
-| 7   | Accent and error colours   | **Separate tokens for red fills, red text and errors**, each at WCAG AA (4.5:1) or better; a unit test checks every pair                                                                   |
-| 8   | TMDB attribution           | **Footer shows TMDB's required sentence word for word**, larger than the disclaimer; with TMDB's approved `blue_short` logo above it                                                       |
-| 9   | Passwords and sessions     | **Node's built-in scrypt** for password hashes and **signed JWTs (`jose`) in an httpOnly cookie**; no native modules                                                                       |
-| 10  | Client account state       | **TanStack Query holds the signed-in user and the saved titles**, My List changes apply instantly and roll back on error, and short toasts report the result                               |
-| 11  | Title details and trailers | **Details open in a native `<dialog>` over the page the visitor was on**; trailers load only on request from `youtube-nocookie.com`, and the server only passes on well-formed YouTube ids |
+| #   | Question                   | Decision                                                                                                                                                                                                   |
+| --- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | TypeScript or JavaScript?  | **TypeScript** on both client and server                                                                                                                                                                   |
+| 2   | Repo name and branding     | Repo stays `netflix-clone` for discoverability; **original in-app wordmark**, wordmark **Nightreel** (confirmed)                                                                                           |
+| 3   | Hosting and budget         | **Free tiers; Vercel** for client and server, MongoDB Atlas free M0 for the database                                                                                                                       |
+| 4   | Guest demo login           | **Auto-created, auto-expiring sandbox user per visitor** (see rationale below)                                                                                                                             |
+| 5   | Stretch scope for v1.0     | Row arrows + keyboard navigation, and one Playwright smoke test. Everything else deferred (see §7.2)                                                                                                       |
+| 6   | Page margins               | **One shared gutter** (`--gutter`, 1rem, then 1.5rem from the `sm` breakpoint) for the navbar, banner, rows and footer                                                                                     |
+| 7   | Accent and error colours   | **Separate tokens for red fills, red text and errors**, each at WCAG AA (4.5:1) or better; a unit test checks every pair                                                                                   |
+| 8   | TMDB attribution           | **Footer shows TMDB's required sentence word for word**, larger than the disclaimer; with TMDB's approved `blue_short` logo above it                                                                       |
+| 9   | Passwords and sessions     | **Node's built-in scrypt** for password hashes and **signed JWTs (`jose`) in an httpOnly cookie**; no native modules                                                                                       |
+| 10  | Client account state       | **TanStack Query holds the signed-in user and the saved titles**, My List changes apply instantly and roll back on error, and short toasts report the result                                               |
+| 11  | Title details and trailers | **Details open in a native `<dialog>` over the page the visitor was on**; trailers load only on request from `youtube-nocookie.com`, and the server only passes on well-formed YouTube ids                 |
+| 12  | End-to-end test            | **One Playwright smoke test runs against the production build and the mock-data API**, always on fresh servers, and CI runs it as a separate `e2e` job so a browser failure never hides a unit-test result |
 
 ### Rationale for decisions 6 and 7: gutter and colour tokens
 
