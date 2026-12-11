@@ -126,7 +126,6 @@ export default function TitleModal() {
                   src={`https://www.youtube-nocookie.com/embed/${title.trailerKey}?autoplay=1&rel=0`}
                   title={`Trailer for ${title.title}`}
                   allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-                  allowFullScreen
                   referrerPolicy="strict-origin-when-cross-origin"
                   className="absolute inset-0 h-full w-full border-0"
                 />
