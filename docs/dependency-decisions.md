@@ -4,9 +4,9 @@
 
 ## Current exceptions
 
-| Package      | Held at  | Latest | Why                                                   | Issue                                                                   | Revisit when                                                     |
-| ------------ | -------- | ------ | ----------------------------------------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `typescript` | `~6.0.3` | 7.0.2  | `typescript-eslint` does not yet support TypeScript 7 | [#1](https://github.com/brandon-martins/brandon-netflix-clone/issues/1) | `typescript-eslint` publishes a release that allows TypeScript 7 |
+| Package      | Held at  | Latest | Why                                                   | Issue                                                       | Revisit when                                                     |
+| ------------ | -------- | ------ | ----------------------------------------------------- | ----------------------------------------------------------- | ---------------------------------------------------------------- |
+| `typescript` | `~6.0.3` | 7.0.2  | `typescript-eslint` does not yet support TypeScript 7 | [#1](https://github.com/brandon-martins/nightreel/issues/1) | `typescript-eslint` publishes a release that allows TypeScript 7 |
 
 ### typescript held at 6.0.x
 
