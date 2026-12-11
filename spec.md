@@ -377,7 +377,7 @@ Repo hygiene: clean conventional commit history from day one, descriptive PRs or
 
 **M4 — Details and search** ☑ title dialog + trailer · ☑ search page · ☑ accessibility pass (automated axe checks on every screen; a manual screen-reader pass is still to do)
 
-**M5 — Polish and ship** ☑ Playwright smoke test + CI job · ☐ Lighthouse pass · ☑ robots.txt and link-preview tags · ☑ README, screenshots and deployment guide · ☑ Vercel configuration and serverless entry · ☐ deploy client + server to Vercel, database on Atlas · ☐ secret scan · ☐ tag `v1.0.0`
+**M5 — Polish and ship** ☑ Playwright smoke test + CI job · ☑ Lighthouse pass (accessibility, best practices and SEO 100; performance 74 desktop and 61 mobile, measured on a slow laptop) · ☑ robots.txt and link-preview tags · ☑ README, screenshots and deployment guide · ☑ Vercel configuration and serverless entry · ☑ deploy client + server to Vercel, database on Atlas · ☐ secret scan · ☐ tag `v1.0.0`
 
 ---
 
@@ -394,23 +394,24 @@ Repo hygiene: clean conventional commit history from day one, descriptive PRs or
 
 ## 18. Decisions Log
 
-| #   | Question                   | Decision                                                                                                                                                                                                   |
-| --- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | TypeScript or JavaScript?  | **TypeScript** on both client and server                                                                                                                                                                   |
-| 2   | Repo name and branding     | Repo stays `netflix-clone` for discoverability; **original in-app wordmark**, wordmark **Nightreel** (confirmed)                                                                                           |
-| 3   | Hosting and budget         | **Free tiers; Vercel** for client and server, MongoDB Atlas free M0 for the database                                                                                                                       |
-| 4   | Guest demo login           | **Auto-created, auto-expiring sandbox user per visitor** (see rationale below)                                                                                                                             |
-| 5   | Stretch scope for v1.0     | Row arrows + keyboard navigation, and one Playwright smoke test. Everything else deferred (see §7.2)                                                                                                       |
-| 6   | Page margins               | **One shared gutter** (`--gutter`, 1rem, then 1.5rem from the `sm` breakpoint) for the navbar, banner, rows and footer                                                                                     |
-| 7   | Accent and error colours   | **Separate tokens for red fills, red text and errors**, each at WCAG AA (4.5:1) or better; a unit test checks every pair                                                                                   |
-| 8   | TMDB attribution           | **Footer shows TMDB's required sentence word for word**, larger than the disclaimer; with TMDB's approved `blue_short` logo above it                                                                       |
-| 9   | Passwords and sessions     | **Node's built-in scrypt** for password hashes and **signed JWTs (`jose`) in an httpOnly cookie**; no native modules                                                                                       |
-| 10  | Client account state       | **TanStack Query holds the signed-in user and the saved titles**, My List changes apply instantly and roll back on error, and short toasts report the result                                               |
-| 11  | Title details and trailers | **Details open in a native `<dialog>` over the page the visitor was on**; trailers load only on request from `youtube-nocookie.com`, and the server only passes on well-formed YouTube ids                 |
-| 12  | End-to-end test            | **One Playwright smoke test runs against the production build and the mock-data API**, always on fresh servers, and CI runs it as a separate `e2e` job so a browser failure never hides a unit-test result |
-| 13  | One Vercel project         | **Client and API deploy as a single Vercel project**: static client plus one serverless function, so the site and API share an address and the origin check also accepts the site's own host               |
-| 14  | Search and link previews   | **`robots.txt` allows crawlers but not `/api/`, and the page carries Open Graph and Twitter tags**; the preview image, canonical URL and sitemap wait for the live address                                 |
-| 15  | Screenshots and guides     | **Screenshots come from the sample catalogue and are retaken on the live site; a deployment guide lives in `docs/deployment.md`**; Lighthouse numbers are published only once measured on the live site    |
+| #   | Question                   | Decision                                                                                                                                                                                                        |
+| --- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | TypeScript or JavaScript?  | **TypeScript** on both client and server                                                                                                                                                                        |
+| 2   | Repo name and branding     | Repo stays `netflix-clone` for discoverability; **original in-app wordmark**, wordmark **Nightreel** (confirmed)                                                                                                |
+| 3   | Hosting and budget         | **Free tiers; Vercel** for client and server, MongoDB Atlas free M0 for the database                                                                                                                            |
+| 4   | Guest demo login           | **Auto-created, auto-expiring sandbox user per visitor** (see rationale below)                                                                                                                                  |
+| 5   | Stretch scope for v1.0     | Row arrows + keyboard navigation, and one Playwright smoke test. Everything else deferred (see §7.2)                                                                                                            |
+| 6   | Page margins               | **One shared gutter** (`--gutter`, 1rem, then 1.5rem from the `sm` breakpoint) for the navbar, banner, rows and footer                                                                                          |
+| 7   | Accent and error colours   | **Separate tokens for red fills, red text and errors**, each at WCAG AA (4.5:1) or better; a unit test checks every pair                                                                                        |
+| 8   | TMDB attribution           | **Footer shows TMDB's required sentence word for word**, larger than the disclaimer; with TMDB's approved `blue_short` logo above it                                                                            |
+| 9   | Passwords and sessions     | **Node's built-in scrypt** for password hashes and **signed JWTs (`jose`) in an httpOnly cookie**; no native modules                                                                                            |
+| 10  | Client account state       | **TanStack Query holds the signed-in user and the saved titles**, My List changes apply instantly and roll back on error, and short toasts report the result                                                    |
+| 11  | Title details and trailers | **Details open in a native `<dialog>` over the page the visitor was on**; trailers load only on request from `youtube-nocookie.com`, and the server only passes on well-formed YouTube ids                      |
+| 12  | End-to-end test            | **One Playwright smoke test runs against the production build and the mock-data API**, always on fresh servers, and CI runs it as a separate `e2e` job so a browser failure never hides a unit-test result      |
+| 13  | One Vercel project         | **Client and API deploy as a single Vercel project**: static client plus one serverless function, so the site and API share an address and the origin check also accepts the site's own host                    |
+| 14  | Search and link previews   | **`robots.txt` allows crawlers but not `/api/`, and the page carries Open Graph and Twitter tags**; the preview image, canonical URL and sitemap wait for the live address                                      |
+| 15  | Screenshots and guides     | **Screenshots come from the sample catalogue and are retaken on the live site; a deployment guide lives in `docs/deployment.md`**; Lighthouse numbers are published only once measured on the live site         |
+| 16  | Live address and previews  | **The live address is `https://nightreel.brandonmartins.co.za`**, written into the canonical link, `og:url`, `og:image`, `robots.txt` and the sitemap; the repository is renamed `nightreel` to match the brand |
 
 ### Rationale for decision 13: one Vercel project
 
@@ -432,6 +433,14 @@ Repo hygiene: clean conventional commit history from day one, descriptive PRs or
 - **Sample data first.** The screenshot script runs against the production build with the sample catalogue, so anyone can regenerate the images with no keys. Sample posters are plain gradients, so they are retaken from the live site with real artwork (`BASE_URL=... npm run screenshots`).
 - **No unmeasured scores.** An earlier build recorded Lighthouse scores, but the UI has changed since, so none are quoted until they are measured on the live site.
 - **Say what is unverified.** The README and deployment guide list what has not been run: MongoDB on a real database, live TMDB and trailers, and Vercel's own build.
+
+### Rationale for decision 16: live address and previews
+
+- **A custom subdomain** (`nightreel.brandonmartins.co.za`) is the public address. The `*.vercel.app` address keeps working as a fallback, and the canonical link points search engines at the custom domain so the two are not seen as duplicates.
+- **The preview image is original artwork** (the wordmark and tagline on the app's dark surface, 1200 by 630), not a screenshot, so a shared link never reuses TMDB posters.
+- **The sitemap lists only the home page.** Titles and search results come from the API and the account pages are private, so listing them would add no value.
+- **Performance numbers are quoted with their limit.** They were measured on a slow laptop and the page is a single-page app, so the largest-paint request starts late. Accessibility, best practices and SEO are 100 on both devices. Server-side rendering would help performance but is out of scope for this project.
+- **Repository renamed to `nightreel`** so the repository, the site and the brand share one name. GitHub redirects the old address.
 
 ### Rationale for decisions 6 and 7: gutter and colour tokens
 

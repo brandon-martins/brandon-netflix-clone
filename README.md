@@ -3,21 +3,21 @@
 > A full-stack streaming-catalogue app: browse movies and shows, search, watch trailers, and keep a personal **My List**.
 > Rebuilt in 2026 from a 2022 [Eduonix](https://www.eduonix.com/certificate/f8b441b205) capstone project.
 
-[![CI](https://github.com/brandon-martins/brandon-netflix-clone/actions/workflows/ci.yml/badge.svg)](https://github.com/brandon-martins/brandon-netflix-clone/actions/workflows/ci.yml)
+[![CI](https://github.com/brandon-martins/nightreel/actions/workflows/ci.yml/badge.svg)](https://github.com/brandon-martins/nightreel/actions/workflows/ci.yml)
 
-**Live demo:** _add the Vercel address here after deploying_ · No sign-up needed: press **Continue as guest**.
+**Live demo:** [nightreel.brandonmartins.co.za](https://nightreel.brandonmartins.co.za/) · No sign-up needed: press **Continue as guest**.
 
-|                                                |                                                  |
-| ---------------------------------------------- | ------------------------------------------------ |
-| ![Home](docs/screenshots/home-desktop.png)     | ![Details](docs/screenshots/details-desktop.png) |
-| ![Search](docs/screenshots/search-desktop.png) | ![My List](docs/screenshots/my-list-desktop.png) |
+|                                                 |                                                   |
+| ----------------------------------------------- | ------------------------------------------------- |
+| ![Home](docs/screenshots/home-desktop.webp)     | ![Details](docs/screenshots/details-desktop.webp) |
+| ![Search](docs/screenshots/search-desktop.webp) | ![My List](docs/screenshots/my-list-desktop.webp) |
 
 <p align="center">
-  <img src="docs/screenshots/home-phone.png" alt="Home on a phone" width="240" />
-  <img src="docs/screenshots/details-phone.png" alt="Details on a phone" width="240" />
+  <img src="docs/screenshots/home-phone.webp" alt="Home on a phone" width="240" />
+	<img src="docs/screenshots/details-phone.webp" alt="Details on a phone" width="240" />
 </p>
 
-_Screenshots use the built-in sample catalogue. They are retaken from the live site with real artwork after deployment: see [Screenshots](#screenshots)._
+_Screenshots are from the live site. Posters and artwork come from TMDB._
 
 ## What this demonstrates
 
@@ -134,8 +134,18 @@ The end-to-end test builds the client and starts the API in mock-data mode, so i
 - **Tests:** 94 server and 89 client tests, plus an end-to-end test that signs in as a guest, saves a title from the dialog, checks Escape returns focus, and finds it on My List.
 - **Regression tests for the original project's bugs:** the banner can never pick index `-1`, and every TMDB URL is checked for being well-formed.
 - **Accessibility:** automated axe checks on every screen and the dialog, and a test that reads the colour tokens and enforces WCAG AA contrast. A manual screen-reader pass has not been done yet.
-- **Security headers:** a Content-Security-Policy and related headers are set in [`vercel.json`](./vercel.json) and were checked in a real browser against the production build with sample data.
-- **Not yet verified:** the MongoDB code against a real database, live TMDB data and trailer playback, and Vercel's own build. [`docs/deployment.md`](./docs/deployment.md) lists what to check on the first deploy. Lighthouse scores will be measured on the live site.
+- **Security headers:** a Content-Security-Policy and related headers are set in [`vercel.json`](./vercel.json). On the live site, posters and trailers load and the browser console shows no policy violations.
+- **Lighthouse** (11 December 2026, [live site](https://nightreel.brandonmartins.co.za/), three runs each in a private window, keeping the result that repeated):
+
+  | Device  | Performance | Accessibility | Best practices | SEO |
+  | ------- | ----------: | ------------: | -------------: | --: |
+  | Desktop |          74 |           100 |            100 | 100 |
+  | Mobile  |          61 |           100 |            100 | 100 |
+
+  Performance was measured on a slow laptop, so treat it as a lower bound: blocking time (350 ms desktop, 1.76 s mobile) is mostly CPU. The page is a single-page app, so the first poster is only requested after the script has run and the API has answered; that is the main cost on the largest-paint metric.
+
+- **Verified live:** guest sign-in, saving to My List (documents appear in MongoDB Atlas), live TMDB data and trailer playback.
+- **Not yet verified:** guest accounts expiring after 7 days on a real database, other browsers than Chrome, and a manual screen-reader pass.
 
 ## Deployment
 
@@ -143,10 +153,14 @@ One Vercel project (client as static files, API as a serverless function) plus a
 
 ## Screenshots
 
+The published images are WebP, to keep the repository small (about 30 to 100 KB each). `npm run screenshots` writes PNGs to `docs/screenshots`, from the local app with sample data, or from the live site with real artwork:
+
 ```bash
-npm run screenshots                                                       # local app, sample data
-npx cross-env BASE_URL=https://your-site.vercel.app npm run screenshots   # live site, real artwork
+npm run screenshots
+npx cross-env BASE_URL=https://nightreel.brandonmartins.co.za npm run screenshots
 ```
+
+Convert the result to WebP (for example with [Squoosh](https://squoosh.app), quality about 80) and delete the PNGs before committing.
 
 ## Project structure
 

@@ -17,7 +17,7 @@ Read `README.md` and `CONTRIBUTING.md` first. `spec.md` is the specification and
 
 - npm workspaces: `client/` (React 19, Vite, Tailwind v4), `server/` (Express 5, Mongoose), `api/` (Vercel entry), `e2e/` (Playwright).
 - `USE_MOCK_DATA=true` (the default in `.env.example`) runs everything with no TMDB key or database. Data stores sit behind small interfaces in `server/src/repositories` and `server/src/services/cache`, with in-memory and MongoDB versions.
-- The MongoDB code has not been tested against a real database. Tests use the in-memory versions.
+- Automated tests use the in-memory data stores. The MongoDB code has been run by hand against Atlas on the live deployment (guest sign-in and My List), but not by any automated test, and the guest expiry index has not been observed to expire a document.
 - Node 26 LTS is the runtime. `typescript` is held at 6.0.x (see `docs/dependency-decisions.md`).
 - Tests live next to the code (`*.test.ts(x)`) and in `server/tests`. Accessibility is checked with axe and a contrast test that reads the colour tokens; keep both passing.
 
