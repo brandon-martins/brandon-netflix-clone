@@ -13,5 +13,8 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test-setup.ts'],
     globals: true,
+    // The first render of the whole app in each test file is slow on a busy or antivirus-scanned
+    // machine (2.6 s against 0.4 s here), so leave room beyond Vitest's 5 s default.
+    testTimeout: 15_000,
   },
 });
