@@ -1,4 +1,4 @@
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 
 /** A rate limiter that answers with the API's standard error shape. */
 export function limiter(windowMs: number, limit: number) {
