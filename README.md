@@ -3,17 +3,62 @@
 > A full-stack streaming-catalogue app: browse movies and shows, search, watch trailers, and keep a personal **My List**.
 > Rebuilt in 2026 from a 2022 [Eduonix](https://www.eduonix.com/certificate/f8b441b205) capstone project.
 
-**Live demo:** _coming soon_ · **Status:** server foundation and home page complete (M0 to M2), accounts and details in progress
+[![CI](https://github.com/brandon-martins/brandon-netflix-clone/actions/workflows/ci.yml/badge.svg)](https://github.com/brandon-martins/brandon-netflix-clone/actions/workflows/ci.yml)
 
-![Status](https://img.shields.io/badge/status-in%20development-orange)
+**Live demo:** _add the Vercel address here after deploying_ · No sign-up needed: press **Continue as guest**.
+
+|                                                |                                                  |
+| ---------------------------------------------- | ------------------------------------------------ |
+| ![Home](docs/screenshots/home-desktop.png)     | ![Details](docs/screenshots/details-desktop.png) |
+| ![Search](docs/screenshots/search-desktop.png) | ![My List](docs/screenshots/my-list-desktop.png) |
+
+<p align="center">
+  <img src="docs/screenshots/home-phone.png" alt="Home on a phone" width="240" />
+  <img src="docs/screenshots/details-phone.png" alt="Details on a phone" width="240" />
+</p>
+
+_Screenshots use the built-in sample catalogue. They are retaken from the live site with real artwork after deployment: see [Screenshots](#screenshots)._
 
 ## What this demonstrates
 
-- Full-stack TypeScript: React (Vite) client and Express API in an npm-workspaces monorepo
-- A server-side proxy to the TMDB API so no API key ever reaches the browser
-- Secure authentication (scrypt, signed cookie sessions), per-visitor auto-expiring guest accounts, and a personal My List
-- Tests, linting, type checking and CI on every push
-- Responsive, accessible UI built with Tailwind CSS
+- **Full-stack TypeScript** in an npm-workspaces monorepo: a React (Vite) client and an Express API.
+- **A server-side proxy to the TMDB API**, so no API key ever reaches the browser, with responses cached (in MongoDB when deployed).
+- **Secure accounts**: scrypt password hashing, signed `HttpOnly` cookie sessions, rate limiting, cross-site request protection, and identical responses for unknown emails and wrong passwords.
+- **Per-visitor guest accounts** that expire after 7 days, so a recruiter can try everything without signing up.
+- **Quality you can check**: unit, component and integration tests, an end-to-end browser test, axe accessibility checks on every screen, a colour-contrast test, and CI on every push.
+- **Accessible, responsive UI** with Tailwind CSS: native modal dialog, keyboard navigation, skip link, reduced-motion support.
+
+## Features
+
+| Feature       | Details                                                                                                                                |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Hero banner   | A random featured title with **Play** and **My List** buttons                                                                          |
+| Content rows  | Themed rows with snap scrolling, scroll arrows and arrow-key navigation                                                                |
+| Title details | Native modal over the page, cast, genres, runtime and an embedded trailer that loads only on request. Every title has a shareable link |
+| Search        | Debounced, URL-synced (`/search?q=…`), with empty, no-result and error states                                                          |
+| Accounts      | Register, sign in, sign out                                                                                                            |
+| Guest login   | One click, no sign-up, expires after 7 days                                                                                            |
+| My List       | Add or remove with instant (optimistic) updates that roll back on failure                                                              |
+| Everywhere    | Loading skeletons, empty states, error states with **Retry**                                                                           |
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B["Browser<br/>React + Vite + Tailwind"] -- "/api/*" --> A["Express API<br/>(Vercel function)"]
+  A -- "Bearer token" --> T[("TMDB API")]
+  A --> M[("MongoDB Atlas<br/>users · My List · TMDB cache")]
+```
+
+### Key decisions
+
+- **Vite instead of Create React App**, which is no longer maintained, and **TypeScript** on both sides.
+- **A server-side proxy** keeps the TMDB token out of the browser and lets the server normalise and cache responses.
+- **MongoDB for accounts, lists and the cache**, behind small interfaces, so tests and mock mode use in-memory versions.
+- **One Vercel project** serves the client and the API on one address, so the session cookie stays same-site.
+- **scrypt from Node itself** for passwords, with no native module to build.
+
+Every decision, with its reasons, is in the [decisions log](./spec.md#18-decisions-log).
 
 ## Tech stack
 
@@ -22,7 +67,7 @@
 | Client  | React 19, Vite, Tailwind CSS 4, React Router, TanStack Query, Vitest + RTL |
 | Server  | Node 26, Express 5, MongoDB (Mongoose), Zod, Helmet, rate limiting         |
 | Tooling | TypeScript, ESLint, Prettier, GitHub Actions                               |
-| Hosting | Vercel (client and server), MongoDB Atlas                                  |
+| Hosting | Vercel (client and API in one project), MongoDB Atlas                      |
 
 ## Getting started
 
@@ -34,9 +79,20 @@ cp server/.env.example server/.env   # ships with USE_MOCK_DATA=true
 npm run dev                          # client on :5173, API on :4000
 ```
 
+Open http://localhost:5173 and press **Continue as guest**.
+
 ### Mock data vs live data
 
-With `USE_MOCK_DATA=true` (the default in `.env.example`) the API serves a built-in sample catalogue, so no TMDB key or database is needed. For live data, set `USE_MOCK_DATA=false` and provide `TMDB_READ_ACCESS_TOKEN`, `MONGODB_URI` and `JWT_SECRET`.
+With `USE_MOCK_DATA=true` (the default in `.env.example`) the API serves a built-in sample catalogue and keeps accounts and lists in memory, so no TMDB key or database is needed. Accounts reset whenever the server restarts.
+
+For live data, set `USE_MOCK_DATA=false` and provide:
+
+| Variable                 | What it is                                                   |
+| ------------------------ | ------------------------------------------------------------ |
+| `TMDB_READ_ACCESS_TOKEN` | TMDB "API Read Access Token" (sent as a Bearer header)       |
+| `MONGODB_URI`            | MongoDB Atlas connection string, including the database name |
+| `JWT_SECRET`             | Long random string, 16+ characters                           |
+| `CLIENT_ORIGIN`          | The site's address, for example `http://localhost:5173`      |
 
 Try the API:
 
@@ -73,12 +129,33 @@ PowerShell has its own `curl` alias, so use `curl.exe` there.
 
 The end-to-end test builds the client and starts the API in mock-data mode, so it needs no keys or database. The first time, install the browser with `npx playwright install chromium`. It starts its own servers on ports 4000 and 4173 and does not reuse running ones, so stop `npm run dev` first if a port is busy.
 
+## Quality
+
+- **Tests:** 94 server and 89 client tests, plus an end-to-end test that signs in as a guest, saves a title from the dialog, checks Escape returns focus, and finds it on My List.
+- **Regression tests for the original project's bugs:** the banner can never pick index `-1`, and every TMDB URL is checked for being well-formed.
+- **Accessibility:** automated axe checks on every screen and the dialog, and a test that reads the colour tokens and enforces WCAG AA contrast. A manual screen-reader pass has not been done yet.
+- **Security headers:** a Content-Security-Policy and related headers are set in [`vercel.json`](./vercel.json) and were checked in a real browser against the production build with sample data.
+- **Not yet verified:** the MongoDB code against a real database, live TMDB data and trailer playback, and Vercel's own build. [`docs/deployment.md`](./docs/deployment.md) lists what to check on the first deploy. Lighthouse scores will be measured on the live site.
+
+## Deployment
+
+One Vercel project (client as static files, API as a serverless function) plus a free MongoDB Atlas cluster. Step by step in [`docs/deployment.md`](./docs/deployment.md).
+
+## Screenshots
+
+```bash
+npm run screenshots                                                       # local app, sample data
+npx cross-env BASE_URL=https://your-site.vercel.app npm run screenshots   # live site, real artwork
+```
+
 ## Project structure
 
 ```
 client/   React + Vite + Tailwind app
-server/   Express API
-docs/     Product features and (later) screenshots
+server/   Express API (routes, services, repositories, models)
+api/      Vercel serverless entry point
+e2e/      Playwright tests and the screenshot script
+docs/     Features, deployment guide, screenshots
 spec.md   Full project specification
 ```
 
@@ -86,6 +163,12 @@ spec.md   Full project specification
 
 - [`spec.md`](./spec.md): full specification and decisions log
 - [`docs/features.md`](./docs/features.md): product features
+- [`docs/deployment.md`](./docs/deployment.md): deploying to Vercel and MongoDB Atlas
+- [`CONTRIBUTING.md`](./CONTRIBUTING.md): workflow, checks and code style
+
+## Origin
+
+This began as a 2022 [Eduonix](https://www.eduonix.com/certificate/f8b441b205) capstone: a Create React App that rendered TMDB rows, with several bugs that stopped it working and an API key committed to the code. This version is a full rebuild with a backend, accounts, tests and deployment. The audit of the original is in [`spec.md`](./spec.md).
 
 ## Notes
 
