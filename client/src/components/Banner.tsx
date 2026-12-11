@@ -1,7 +1,8 @@
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { Play } from 'lucide-react';
 import { useFeatured } from '../hooks/useFeatured';
 import { imageSrcSet, imageUrl, placeholderGradient } from '../lib/images';
+import type { DetailsLinkState } from '../lib/ui';
 import ErrorState from './ErrorState';
 import MyListButton from './MyListButton';
 import { BannerSkeleton } from './Skeletons';
@@ -14,6 +15,7 @@ const BACKDROP_SIZES = [
 /** The hero banner showing a random featured title. */
 export default function Banner() {
   const { data: title, isPending, isError, error, refetch } = useFeatured();
+  const location = useLocation();
 
   if (isPending) return <BannerSkeleton />;
 
@@ -69,6 +71,7 @@ export default function Banner() {
           <div className="mt-5 flex gap-3">
             <Link
               to={`/title/${title.mediaType}/${title.id}`}
+              state={{ backgroundLocation: location, autoplay: true } satisfies DetailsLinkState}
               className="inline-flex items-center gap-2 rounded bg-white px-5 py-2 font-semibold text-black hover:bg-white/80"
             >
               <Play aria-hidden="true" size={18} fill="currentColor" />

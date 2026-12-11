@@ -3,7 +3,7 @@ import { render } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, type InitialEntry } from 'react-router';
 import { vi } from 'vitest';
-import type { ListItem, TitleSummary, User } from './api/types';
+import type { ListItem, TitleDetails, TitleSummary, User } from './api/types';
 import { ToastProvider } from './components/Toast';
 
 /** A title card with predictable fields, for tests. */
@@ -110,4 +110,17 @@ export function bodiesOf(fn: ReturnType<typeof stubApi>, key: string): unknown[]
   return fn.mock.calls
     .filter(([url, init]) => String(url) === `/api${path}` && (init?.method ?? 'GET') === method)
     .map(([, init]) => (init?.body ? JSON.parse(String(init.body)) : undefined));
+}
+
+/** Full title details with empty extras, for tests. */
+export function makeDetails(id: number, overrides: Partial<TitleDetails> = {}): TitleDetails {
+  return {
+    ...makeTitle(id),
+    tagline: null,
+    genres: [],
+    runtimeMinutes: null,
+    cast: [],
+    trailerKey: null,
+    ...overrides,
+  };
 }

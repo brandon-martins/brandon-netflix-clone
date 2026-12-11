@@ -74,7 +74,8 @@ export function normalizeList(results: TmdbRaw[] | undefined, fallbackType?: Med
 }
 
 function pickTrailerKey(videos: NonNullable<TmdbRaw['videos']>['results']): string | null {
-  const youtube = (videos ?? []).filter((v) => v.site === 'YouTube');
+  // Only accept well-formed YouTube ids: the client builds an embed URL from this value.
+  const youtube = (videos ?? []).filter((v) => v.site === 'YouTube' && /^[\w-]{6,20}$/.test(v.key));
   const best =
     youtube.find((v) => v.type === 'Trailer' && v.official) ??
     youtube.find((v) => v.type === 'Trailer') ??
