@@ -132,12 +132,22 @@ describe('cross-site protection', () => {
     expect(res.body.error.code).toBe('BAD_ORIGIN');
   });
 
-  it('rejects a write from an origin that is not the client, even a lookalike', async () => {
+  it('allows requests from the sites own host, and still rejects other sites', async () => {
     const app = makeApp();
+    const same = await request(app)
+      .post('/api/auth/guest')
+      .set('Host', 'nightreel.example')
+      .set('Origin', 'https://nightreel.example');
+    expect(same.status).toBe(201);
     const lookalike = await request(app)
       .post('/api/auth/guest')
-      .set('Origin', `${TEST_ORIGIN}.evil.test`);
+      .set('Host', 'nightreel.example')
+      .set('Origin', 'https://nightreel.example.evil.test');
     expect(lookalike.status).toBe(403);
+    const clientLookalike = await request(app)
+      .post('/api/auth/guest')
+      .set('Origin', `${TEST_ORIGIN}.evil.test`);
+    expect(clientLookalike.status).toBe(403);
     const garbage = await request(app).post('/api/auth/guest').set('Origin', 'not a url');
     expect(garbage.status).toBe(403);
   });

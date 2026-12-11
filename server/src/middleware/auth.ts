@@ -37,16 +37,26 @@ export function createRequireAuth(
   };
 }
 
+/** True when the Origin header names the same host the request was sent to. */
+function isSameHost(origin: string, host: string | undefined) {
+  try {
+    return Boolean(host) && new URL(origin).host === host;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Extra CSRF protection on top of SameSite cookies: a browser always sends an Origin header on
  * cross-site writes, so reject any state-changing request that comes from another site.
- * Only the configured client origin is allowed.
+ * The configured client origin is allowed, and so is the site's own host, which keeps preview
+ * deployments and custom domains working when the API and the client share one address.
  */
 export function originGuard(allowedOrigin: string): RequestHandler {
   return (req, _res, next) => {
     const safe = req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS';
     const origin = req.get('origin');
-    if (!safe && origin && origin !== allowedOrigin) {
+    if (!safe && origin && origin !== allowedOrigin && !isSameHost(origin, req.get('host'))) {
       throw new HttpError(403, 'BAD_ORIGIN', 'Request origin is not allowed');
     }
     next();
