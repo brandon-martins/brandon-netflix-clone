@@ -53,7 +53,7 @@ npm run verify
 
 This runs, in order: `format:check`, `lint`, `typecheck`, `test` and `build`, the same checks as CI. Run `npm run format` to fix formatting.
 
-End-to-end tests are separate because they start both servers and a browser: `npm run test:e2e`.
+End-to-end tests are separate because they start both servers and a browser: `npm run test:e2e` (first run: `npx playwright install chromium`). CI runs them as the `e2e` job.
 
 ## Code style
 
